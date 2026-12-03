@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoHealth | MediVault</title><link rel="stylesheet" href="./css/medivault2.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><style>#map{height:480px;border-radius:12px;border:1px solid #dbe3ef}.map-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.places{display:grid;gap:10px}.place{padding:12px;border:1px solid #e2e8f0;border-radius:9px}.place a{color:#2563eb}</style>  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body><header class="top"><a class="brand" href="/">MediVault <small>GeoHealth</small></a><nav id="roleNav"><a href="/login.html">Sign in</a></nav></header><main class="wrap"><p><a class="secondary" id="backDashboard" href="/login.html">← Back to dashboard</a></p><section class="hero"><div><p class="eyebrow">LOCATION-AWARE HEALTHCARE</p><h1>GeoHealth Finder</h1><p>Find nearby hospitals, clinics, pharmacies and doctors using OpenStreetMap data. Verify opening hours and services directly with each provider.</p></div><div class="hero-chip">Location permission required</div></section><section class="panel"><h2>Find healthcare near me</h2><p class="muted">Your location is requested only after you press the button. Coordinates are used in this browser to search nearby OpenStreetMap places.</p><label for="placeSearch" style="display:block;margin:14px 0 6px;font-weight:600">Search a specific place or area</label><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="placeSearch" type="search" placeholder="e.g. Yelahanka, Bengaluru or a hospital area" style="flex:1;min-width:220px;padding:12px;border:1px solid #cbd5e1;border-radius:9px"><button class="secondary" id="placeSearchButton" type="button">Search this place</button></div><p class="muted" id="placeStatus" aria-live="polite"></p><div class="map-actions"><button class="primary" id="locate">Use my current location</button><select id="category"><option value="hospital">Hospitals</option><option value="clinic">Clinics</option><option value="doctors">Doctors</option><option value="pharmacy">Pharmacies</option><option value="diagnostic">Diagnostic centres</option></select><button class="secondary" id="search">Search nearby</button></div><p id="mapStatus" class="status" role="status">Choose “Use my current location” to begin.</p><div id="map"></div></section><section class="panel"><h2>Nearby results</h2><div id="places" class="places">No search performed yet.</div></section><div class="notice"><strong>Emergency:</strong> This directory is not an emergency dispatch service and does not verify real-time bed, doctor or ambulance availability. For an emergency in India, call 112 or contact local emergency services.</div></main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script type="module" src="./js/geohealth.js"></script>
+<script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc} from './js/firebase.js';
+onAuthStateChanged(auth,async user=>{
+ const nav=document.getElementById('roleNav');
+ const back=document.getElementById('backDashboard');
+ if(!user){if(nav)nav.innerHTML='<a href="/login.html">Sign in</a>';if(back)back.href='/login.html';return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid)); const role=snap.exists()?snap.data().role:'';
+  const dash=role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html';
+  if(nav)nav.innerHTML=`<a href="${dash}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a>`;
+  if(back)back.href=dash;
+ }catch(e){console.error(e);}
+});
+</script>
+</body></html>

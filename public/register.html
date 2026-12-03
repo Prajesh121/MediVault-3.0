@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | MediVault</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: #f3f7fc;
+      color: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px;
+    }
+
+    .register-container {
+      width: 100%;
+      max-width: 520px;
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(30, 64, 175, 0.10);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .brand h1 {
+      margin: 0 0 8px;
+      color: #2563eb;
+      font-size: 30px;
+    }
+
+    .brand p {
+      margin: 0;
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: #1e293b;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 95px;
+    }
+
+    #doctorProfessionalFields {
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      background: #f8fbff;
+    }
+
+    #doctorProfessionalFields h3 {
+      margin: 0 0 8px;
+      color: #1d4ed8;
+      font-size: 18px;
+    }
+
+    .section-description {
+      margin: 0 0 20px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #64748b;
+    }
+
+    .register-button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .register-button:hover {
+      background: #1d4ed8;
+    }
+
+    .register-button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    #registerMessage {
+      display: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .login-link a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+
+    .security-note {
+      margin-top: 18px;
+      padding: 12px;
+      background: #f1f5f9;
+      border-radius: 8px;
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .register-container {
+        padding: 23px 18px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+
+  <main class="register-container">
+
+    <div class="brand">
+      <h1>MediVault</h1>
+      <p>Your healthcare information, securely managed.</p>
+    </div>
+
+    <h2>Create an account</h2>
+    <p class="subtitle">
+      Register as a patient or healthcare professional to get started.
+    </p>
+
+    <div id="registerMessage" role="status" aria-live="polite"></div>
+
+    <form id="registerForm">
+
+      <!-- Full name -->
+      <div class="form-group">
+        <label for="fullName">Full Name *</label>
+        <input
+          type="text"
+          id="fullName"
+          name="fullName"
+          placeholder="Enter your full name"
+          autocomplete="name"
+          required
+        >
+      </div>
+
+      <!-- Username -->
+      <div class="form-group">
+        <label for="username">Username *</label>
+        <input type="text" id="username" name="username" placeholder="e.g. prajesh_k" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" required>
+        <small style="color:#64748b">3–24 characters. Letters, numbers and underscores only. This is how people can find you.</small>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="registerEmail">Email Address *</label>
+        <input
+          type="email"
+          id="registerEmail"
+          name="email"
+          placeholder="Enter your email"
+          autocomplete="email"
+          required
+        >
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="registerPassword">Password *</label>
+        <input
+          type="password"
+          id="registerPassword"
+          name="password"
+          placeholder="Create a password (minimum 6 characters)"
+          autocomplete="new-password"
+          minlength="6"
+          required
+        >
+      </div>
+
+      <!-- Confirm password -->
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password *</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          name="confirmPassword"
+          placeholder="Re-enter your password"
+          autocomplete="new-password"
+          minlength="6"
+          required
+        >
+      </div>
+
+      <!-- Account role -->
+      <div class="form-group">
+        <label for="role">Register As *</label>
+        <select id="role" name="role" required>
+          <option value="">Select account type</option>
+          <option value="patient">Patient</option>
+          <option value="doctor">Doctor</option>
+        </select>
+      </div>
+
+      <!-- Doctor-only fields -->
+      <div id="doctorProfessionalFields" hidden>
+
+        <h3>Professional Information</h3>
+        <p class="section-description">
+          Provide your professional details. Doctor accounts require
+          verification before access to the doctor dashboard.
+        </p>
+
+        <div class="form-group">
+          <label for="specialization">Medical Specialization *</label>
+          <select id="specialization" data-doctor-required>
+            <option value="">Select specialization</option>
+            <option value="General Medicine">General Medicine</option>
+            <option value="Cardiology">Cardiology</option>
+            <option value="Dermatology">Dermatology</option>
+            <option value="Neurology">Neurology</option>
+            <option value="Orthopedics">Orthopedics</option>
+            <option value="Pediatrics">Pediatrics</option>
+            <option value="Psychiatry">Psychiatry</option>
+            <option value="Gynecology">Gynecology</option>
+            <option value="Ophthalmology">Ophthalmology</option>
+            <option value="Dentistry">Dentistry</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="qualification">Medical Qualification *</label>
+          <select id="qualification" data-doctor-required>
+            <option value="">Select qualification</option>
+            <option value="MBBS">MBBS</option>
+            <option value="MD">MD</option>
+            <option value="MS">MS</option>
+            <option value="BDS">BDS</option>
+            <option value="MDS">MDS</option>
+            <option value="DM">DM</option>
+            <option value="MCh">MCh</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="experience">Professional Experience *</label>
+          <select id="experience" data-doctor-required>
+            <option value="">Select experience</option>
+            <option value="Less than 1 year">Less than 1 year</option>
+            <option value="1-5 years">1–5 years</option>
+            <option value="6-10 years">6–10 years</option>
+            <option value="More than 10 years">More than 10 years</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="clinicName">Hospital or Clinic *</label>
+          <input
+            type="text"
+            id="clinicName"
+            maxlength="150"
+            placeholder="Enter hospital or clinic name"
+            data-doctor-required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="licenseNumber">Medical Registration Number *</label>
+          <input
+            type="text"
+            id="licenseNumber"
+            maxlength="100"
+            placeholder="Enter your medical registration number"
+            data-doctor-required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="professionalBio">Professional Introduction</label>
+          <textarea
+            id="professionalBio"
+            maxlength="1000"
+            placeholder="Briefly describe your professional background"
+          ></textarea>
+        </div>
+
+      </div>
+
+      <button
+        type="submit"
+        id="registerButton"
+        class="register-button"
+      >
+        Create Account
+      </button>
+
+    </form>
+
+    <div class="security-note">
+      <strong>Security notice:</strong> Doctor registration details are
+      submitted for verification. Enter accurate professional information.
+      Registration details alone do not establish medical credentials.
+    </div>
+
+    <div class="login-link">
+      Already have an account?
+      <a href="/login.html">Sign in</a>
+    </div>
+
+  </main>
+
+  <script type="module" src="./js/register.js"></script>
+
+</body>
+</html>

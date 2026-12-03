@@ -1,0 +1,27 @@
+MEDIVAULT 3.0 — AUTOMATIC DOCTOR/PATIENT WORKFLOW (OPTION C)
+
+WHAT CHANGED
+1. When a verified doctor accepts an appointment, the trusted Node server updates the appointment and creates/updates doctorPatientRelationships/{doctorUid}_{patientUid} in one Firestore transaction.
+2. The patient appears in the doctor’s My Patients list as Upcoming / accepted.
+3. Messaging is enabled for that doctor-patient relationship. Existing messaging API routes now check the relationship, with backwards compatibility for existing active doctorPatientAccess grants.
+4. When the doctor marks the accepted appointment Completed, the relationship status changes to consulted.
+5. Medical-record access remains separate. The appointment relationship does NOT automatically grant access to private medical records. Patient consent / an existing active doctorPatientAccess grant is still required for record viewing and editing.
+6. Existing accepted/completed appointments are backfilled into doctorPatientRelationships when the doctor opens My Patients.
+7. Appointment status changes now go through an authenticated server endpoint. Firestore client-side appointment updates are disabled so clients cannot bypass relationship creation.
+
+INSTALL
+1. Stop the current MediVault services.
+2. Back up the current project folder.
+3. Extract this ZIP into a new folder.
+4. Restore your existing Firebase Admin service-account file at credentials/medivault-service-account.json. Never share or commit this file.
+5. Open PowerShell in the extracted MediVault_3_0 folder and run:
+   Set-ExecutionPolicy -Scope Process Bypass -Force
+   .\Start-MediVault.ps1
+6. Deploy the updated Firestore rules to project medivault-bff40. From the project root, if Firebase CLI is installed and logged in, run:
+   firebase deploy --only firestore:rules --project medivault-bff40
+7. Test with a verified doctor and a test patient: patient requests appointment; doctor accepts; patient appears in My Patients; doctor and patient can message; doctor marks appointment completed; patient status updates.
+
+IMPORTANT
+- The server must run with GOOGLE_APPLICATION_CREDENTIALS pointing to the Admin SDK JSON and GOOGLE_CLOUD_PROJECT=medivault-bff40.
+- Do not automatically grant medical-record access merely because an appointment was accepted.
+- This package has source-level validation only; live Firebase behavior must be tested in your project.

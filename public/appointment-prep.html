@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Appointment Preparation | MediVault 3.0</title><link rel="stylesheet" href="./css/medivault2.css"><style>
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feature-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;text-decoration:none;color:#172033;box-shadow:0 8px 24px #0f172a08;transition:.18s}
+.feature-card:hover{transform:translateY(-3px);border-color:#93c5fd;box-shadow:0 12px 28px #2563eb15}
+.feature-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#eaf1ff;color:#2563eb;font-size:22px;margin-bottom:12px}
+.feature-card h3{margin:0 0 6px;font-size:17px}.feature-card p{color:#64748b;font-size:13px;margin:0;line-height:1.55}
+textarea,input,select{font:inherit}.action{display:inline-block;background:#2563eb;color:white;border:0;border-radius:9px;padding:11px 16px;text-decoration:none;cursor:pointer;font-weight:650}.action.secondary{background:#eaf1ff;color:#1d4ed8}
+.result{white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;min-height:60px;margin-top:14px}
+.note{font-size:12px;color:#64748b;line-height:1.5}.field{margin:12px 0}.field label{display:block;font-weight:650;font-size:13px}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin-top:6px}
+</style>  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body data-role="patient">
+<header class="top"><a class="brand" href="/">MediVault <small>3.0</small></a><nav id="userNav"><a href="/login.html">Sign in</a></nav></header>
+<main class="wrap"><p><a class="action secondary" href="/patient-dashboard.html">← Back to dashboard</a></p>
+<section class="hero"><div><p class="eyebrow">BETTER PREPARED CONSULTATIONS</p><h1>AI Appointment Preparation</h1><p>Turn your concerns and questions into an organised brief before meeting your doctor.</p></div><span class="hero-chip">MediVault Intelligence</span></section>
+<section class="panel"><h2>Prepare for your consultation</h2><p class="muted">Organise your concerns into a concise brief you can share with your doctor.</p>
+<div class="field"><label>What would you like to discuss?<textarea id="concerns" rows="4" placeholder="Describe your concerns in your own words"></textarea></label></div>
+<div class="grid two"><div class="field"><label>When did it start?<input id="duration" placeholder="e.g. 3 days ago"></label></div><div class="field"><label>What makes it better or worse?<input id="triggers" placeholder="Optional"></label></div></div>
+<div class="field"><label>Current medicines or supplements (if known)<textarea id="meds" rows="2"></textarea></label></div>
+<div class="field"><label>Questions for the doctor<textarea id="questions" rows="3"></textarea></label></div>
+<button class="action" id="prepBtn">Create appointment brief with AI</button><div class="result" id="prepResult" aria-live="polite">Your consultation brief will appear here.</div><p class="note">This tool organises what you enter. It does not triage, diagnose or decide treatment. For urgent symptoms, seek urgent medical care.</p></section></main><script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc} from './js/firebase.js';
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));
+  if(!snap.exists()){location.replace('/login.html');return;}
+  const role=snap.data().role;
+  const required=document.body.dataset.role;
+  if(required && role!==required){alert('This feature is not available for this account type.');location.replace(role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html');return;}
+  const n=document.getElementById('userNav');
+  if(n)n.innerHTML=`<a href="${role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html'}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a><a href="/gis.html">GeoHealth GIS</a>`;
+ }catch(e){console.error(e);location.replace('/login.html');}
+});
+</script><script type="module">document.getElementById('prepBtn').addEventListener('click',async()=>{const g=id=>document.getElementById(id).value.trim();const result=document.getElementById('prepResult');if(!g('concerns')){result.textContent='Please describe at least one concern.';return;}result.textContent='Preparing your brief…';try{const q='Create a neutral appointment-preparation brief from this patient-provided information. Organise concerns, onset, triggers, medicines and questions. Do not diagnose or recommend treatment. Clearly label patient-reported information.\\nConcerns: '+g('concerns')+'\\nOnset: '+g('duration')+'\\nTriggers: '+g('triggers')+'\\nMedicines: '+g('meds')+'\\nQuestions: '+g('questions');const r=await fetch('http://127.0.0.1:8000/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'patient',question:q})});const d=await r.json();if(!r.ok)throw Error(d.detail||'AI service unavailable');result.textContent=d.answer||d.response||JSON.stringify(d,null,2);}catch(e){result.textContent='Could not create brief: '+e.message;}});</script></body></html>

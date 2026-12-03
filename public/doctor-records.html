@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f7fc">
+  <title>Medical Records | MediVault</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #2864e8;
+      --ink: #192e50;
+      --muted: #788ba9;
+      --bg: #f4f7fc;
+      --border: #dfe8f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 252px;
+      padding: 27px 18px 20px;
+      background: white;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    .brand {
+      display: block;
+      margin: 0 0 30px 10px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1.3px;
+    }
+
+    .brand span { color: var(--blue); }
+
+    .mini-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 12px;
+      margin-bottom: 25px;
+      background: #f6f8fd;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--blue);
+      color: white;
+      font-weight: 800;
+    }
+
+    .mini-profile strong,
+    .mini-profile small { display: block; }
+
+    .mini-profile strong { font-size: 13px; }
+
+    .mini-profile small {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-label {
+      margin: 0 10px 10px;
+      color: #96a5bd;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      font-weight: 800;
+    }
+
+    .nav { display: grid; gap: 5px; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 11px;
+      color: #5e7291;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: #eaf1ff;
+      color: var(--blue);
+    }
+
+    .nav-icon {
+      width: 21px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .logout {
+      position: absolute;
+      bottom: 20px;
+      left: 18px;
+      width: calc(100% - 36px);
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: white;
+      color: #607493;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main {
+      margin-left: 252px;
+      padding: 32px clamp(18px,3vw,45px);
+      max-width: 1600px;
+    }
+
+    .eyebrow {
+      color: #7184a5;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 9px 0 8px;
+      font-size: clamp(25px,3vw,33px);
+      letter-spacing: -1.2px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .page-header { margin-bottom: 25px; }
+
+    .panel {
+      padding: 24px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 7px 24px rgba(30,65,120,.035);
+    }
+
+    .panel h2 {
+      margin: 0 0 9px;
+      font-size: 18px;
+    }
+
+    .help {
+      margin: 0 0 19px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 11px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 12px 13px;
+      border: 1px solid #d4dfef;
+      border-radius: 10px;
+      outline: none;
+      background: #fbfcff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #2864e817;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .primary {
+      padding: 12px 19px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .secondary {
+      padding: 11px 15px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .danger {
+      padding: 9px 12px;
+      border: 1px solid #f1d0d2;
+      border-radius: 9px;
+      background: #fff5f5;
+      color: #b63842;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .notice {
+      padding: 13px 15px;
+      margin-top: 16px;
+      border-radius: 11px;
+      background: #f3f7ff;
+      color: #5d7193;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .message {
+      display: none;
+      padding: 13px 15px;
+      margin-top: 15px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .message.show { display: block; }
+    .message.error { background: #fff0f0; color: #a3333b; }
+    .message.success { background: #edfaf3; color: #18794e; }
+    .message.info { background: #f0f5ff; color: #315da9; }
+
+    .patient-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 17px 20px;
+      border: 1px solid #d8e6ff;
+      border-radius: 15px;
+      background: linear-gradient(115deg,#e8f0ff,#f3f7ff);
+    }
+
+    .patient-banner.show { display: flex; }
+
+    .patient-banner strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .patient-banner small {
+      display: block;
+      margin-top: 6px;
+      color: #637b9f;
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+
+    .record-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #617592;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 3px;
+    }
+
+    .hidden { display: none !important; }
+
+    .record-list {
+      display: grid;
+      gap: 13px;
+    }
+
+    .record-card {
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: #fbfcff;
+      min-width: 0;
+    }
+
+    .record-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .record-title {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .record-type {
+      display: inline-block;
+      padding: 5px 8px;
+      margin-top: 8px;
+      border-radius: 7px;
+      background: #eaf1ff;
+      color: #315fbd;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .record-meta {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .record-notes {
+      margin: 12px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      color: #536986;
+      font-size: 12px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .empty {
+      padding: 25px 15px;
+      border: 1px dashed #cfdbed;
+      border-radius: 13px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .footer {
+      padding: 20px 8px;
+      color: #9aa7ba;
+      font-size: 10px;
+      text-align: center;
+      line-height: 1.8;
+    }
+
+    @media(max-width:1100px) {
+      .record-layout { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width:750px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        padding: 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand { margin-bottom: 18px; }
+      .mini-profile { margin-bottom: 15px; }
+      .nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .nav-label { margin-top: 12px; }
+      .logout {
+        position: static;
+        width: 100%;
+        margin-top: 15px;
+      }
+      .main { margin-left: 0; padding: 22px 14px; }
+      .panel { padding: 17px; }
+      .search-form { flex-direction: column; }
+      .search-form button { width: 100%; }
+      .patient-banner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  
+/* Medical records page polish */
+body:has(.consent-panel),body:has(#recordForm){background:#f3f7f6;color:#18383b}
+body:has(.consent-panel) main,body:has(#recordForm) main.main{max-width:1600px;margin-left:auto;margin-right:auto;padding:34px clamp(22px,3vw,48px)}
+body:has(.consent-panel) h1,body:has(#recordForm) h1{font-size:clamp(30px,3vw,40px);letter-spacing:-1.2px;color:#15383b;margin:5px 0 12px}
+body:has(.consent-panel) .subtitle,body:has(#recordForm) .subtitle{font-size:15px;line-height:1.7;color:#6e8588;max-width:1000px}
+body:has(.consent-panel) .consent-panel,body:has(.consent-panel) .card,body:has(#recordForm) .panel{
+ background:#fff;border:1px solid #dce9e6;border-radius:20px;padding:24px;margin:22px 0;box-shadow:0 10px 30px rgba(17,55,54,.045)
+}
+body:has(.consent-panel) .consent-panel h2,body:has(.card) .card h2,body:has(#recordForm) .panel h2{color:#173c3d;font-size:19px;margin:0 0 10px}
+body:has(.consent-panel) .consent-panel p{color:#6d8588;line-height:1.65}
+body:has(.consent-panel) .notice,body:has(#recordForm) .notice{background:#eef5ff;border:1px solid #dbe8fb;color:#365b83;padding:15px 18px;border-radius:14px;line-height:1.6;margin:20px 0}
+body:has(.consent-panel) .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0}
+body:has(.consent-panel) .stats .card{margin:0;min-height:130px}
+body:has(.consent-panel) .stat-number{font-size:30px;font-weight:800;color:#087f75;margin:12px 0}
+body:has(.consent-panel) .toolbar{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;margin:18px 0}
+body:has(.consent-panel) input,body:has(.consent-panel) select,body:has(#recordForm) input,body:has(#recordForm) select,body:has(#recordForm) textarea{border:1px solid #d6e4e1;border-radius:11px;padding:12px 14px;background:#fcfefd;color:#193b3e;min-height:44px}
+body:has(.consent-panel) button,body:has(#recordForm) button{border-radius:11px;font-weight:700;padding:11px 16px}
+body:has(#recordForm) .record-layout{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(420px,1.1fr);gap:20px;align-items:start}
+body:has(#recordForm) .patient-banner{display:flex;justify-content:space-between;align-items:center;background:#eaf5f2;border:1px solid #d6e8e2;border-radius:16px;padding:16px 20px;margin:20px 0}
+body:has(#recordForm) .patient-banner strong{display:block;color:#183d3e;font-size:17px}
+body:has(#recordForm) .patient-banner small{color:#71878a}
+body:has(#recordForm) .form-grid{display:grid;gap:15px}
+body:has(#recordForm) .form-grid .field{display:grid;gap:7px}
+body:has(#recordForm) .form-grid label{font-weight:700;color:#38575a;font-size:13px}
+body:has(#recordForm) textarea{min-height:120px;resize:vertical}
+body:has(#recordForm) .form-actions{display:flex;gap:10px;flex-wrap:wrap}
+body:has(.consent-panel) .consent-empty,body:has(#recordForm) .empty{padding:24px;color:#829598;text-align:center;background:#f8fbfa;border-radius:12px}
+@media(max-width:900px){body:has(.consent-panel) .stats{grid-template-columns:1fr}body:has(.consent-panel) .toolbar,body:has(#recordForm) .record-layout{grid-template-columns:1fr}body:has(.consent-panel) main,body:has(#recordForm) main.main{padding:22px 16px}}
+
+</style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/doctor-dashboard.html">Medi<span>Vault</span></a>
+
+    <div class="mini-profile">
+      <div class="avatar" id="avatarLetter">D</div>
+      <div>
+        <strong id="sidebarName">Loading profile...</strong>
+        <small>Doctor account</small>
+      </div>
+    </div>
+
+    <p class="nav-label">DOCTOR WORKSPACE</p>
+
+    <nav class="nav" aria-label="Doctor navigation">
+      <a href="/doctor-dashboard.html"><span class="nav-icon">⌂</span> Dashboard</a>
+      <a class="active" href="/doctor-records.html"><span class="nav-icon">▣</span> Medical Records</a>
+      <a href="/doctor-patients.html"><span class="nav-icon">♙</span> My Patients</a>
+      <a href="/doctor-appointments.html"><span class="nav-icon">▦</span> Appointments</a>
+      <a href="/doctor-prescriptions.html"><span class="nav-icon">✚</span> Prescriptions</a>
+      <a href="/doctor-messages.html"><span class="nav-icon">✉</span> Messages</a>
+      <a href="/doctor-assistant.html"><span class="nav-icon">✧</span> AI Health Assistant</a>
+      <a href="/doctor-profile.html"><span class="nav-icon">◉</span> Profile</a>
+    
+<a href="/doctor-copilot.html">Consultation Copilot</a>
+
+
+<a href="/doctor-recovery-tracker.html"><span class="nav-icon">♥</span> Patient Recovery Tracker</a>
+</nav>
+
+    <button class="logout" id="logoutButton" type="button">↪ &nbsp; Log out</button>
+  </aside>
+
+  <main class="main">
+    <header class="page-header">
+      <div class="eyebrow">Doctor workspace</div>
+      <h1>Medical Records</h1>
+      <p class="subtitle">Review and manage records for patients authorised to your doctor account.</p>
+    </header>
+
+    <section class="panel">
+      <h2>Find a patient</h2>
+      <p class="help">Enter the patient's UID to verify authorisation and load their medical records.</p>
+
+      <form id="searchForm" class="search-form">
+        <input id="patientUid" type="text" placeholder="Enter patient UID" autocomplete="off" spellcheck="false" required aria-label="Patient UID">
+        <button class="primary" id="searchButton" type="submit">Load records</button>
+      </form>
+
+      <div class="notice">
+        🔒 Only a verified doctor with active patient authorisation can view or modify medical records. Access is checked against Firestore before records are loaded.
+      </div>
+
+      <div id="searchMessage" class="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="patient-banner" id="patientBanner">
+      <div>
+        <strong id="selectedPatientName">Patient</strong>
+        <small id="selectedPatientUid"></small>
+      </div>
+      <button class="secondary" id="changePatientButton" type="button">Change patient</button>
+    </section>
+
+    <div id="workspace" class="record-layout hidden">
+      <section class="panel">
+        <h2 id="formTitle">Add medical record</h2>
+        <p class="help">Enter accurate clinical information for the selected patient.</p>
+
+        <form id="recordForm" class="form-grid">
+          <div class="field">
+            <label for="recordTitle">Record title *</label>
+            <input id="recordTitle" maxlength="150" required placeholder="e.g. General consultation">
+          </div>
+
+          <div class="field">
+            <label for="recordType">Record type *</label>
+            <select id="recordType" required>
+              <option value="Consultation">Consultation</option>
+              <option value="Diagnosis">Diagnosis</option>
+              <option value="Lab Report">Lab Report</option>
+              <option value="Prescription">Prescription</option>
+              <option value="Vaccination">Vaccination</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="recordDate">Record date *</label>
+            <input id="recordDate" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="provider">Provider / department *</label>
+            <input id="provider" maxlength="150" required placeholder="e.g. Dr. Arun / General Medicine">
+          </div>
+
+          <div class="field">
+            <label for="notes">Notes *</label>
+            <textarea id="notes" maxlength="10000" required placeholder="Enter relevant clinical notes..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="primary" id="saveButton" type="submit">Save record</button>
+            <button class="secondary hidden" id="cancelEditButton" type="button">Cancel edit</button>
+          </div>
+        </form>
+
+        <div id="formMessage" class="message" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Patient records <span id="recordCount"></span></h2>
+        <p class="help">Existing records for the selected patient.</p>
+
+        <div id="recordsMessage" class="message" role="status" aria-live="polite"></div>
+        <div id="recordList" class="record-list">
+          <div class="empty">Search for an authorised patient to view their records.</div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      © <span id="year"></span> MediVault · Healthcare, organised.<br>
+      Handle patient information responsibly.
+    </footer>
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      doc,
+      getDoc,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      where,
+      updateDoc,
+      deleteDoc,
+      serverTimestamp,
+      signOut
+    } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const $ = id => document.getElementById(id);
+
+    const allowedTypes = [
+      "Consultation",
+      "Diagnosis",
+      "Lab Report",
+      "Prescription",
+      "Vaccination",
+      "Other"
+    ];
+
+    let doctorUid = null;
+    let doctorVerified = false;
+    let selectedPatientUid = null;
+    let selectedPatientName = "";
+    let editingRecordId = null;
+    let operationInProgress = false;
+
+    $("year").textContent = new Date().getFullYear();
+    $("recordDate").value = new Date().toLocaleDateString("en-CA");
+
+    function showMessage(id, text, type = "error") {
+      const el = $(id);
+      el.textContent = text;
+      el.className = `message show ${type}`;
+    }
+
+    function clearMessage(id) {
+      $(id).textContent = "";
+      $(id).className = "message";
+    }
+
+    function resetForm() {
+      $("recordForm").reset();
+      $("recordDate").value = new Date().toLocaleDateString("en-CA");
+      editingRecordId = null;
+      $("formTitle").textContent = "Add medical record";
+      $("saveButton").textContent = "Save record";
+      $("cancelEditButton").classList.add("hidden");
+      clearMessage("formMessage");
+    }
+
+    function resetWorkspace() {
+      selectedPatientUid = null;
+      selectedPatientName = "";
+      editingRecordId = null;
+
+      $("patientBanner").classList.remove("show");
+      $("workspace").classList.add("hidden");
+      $("recordList").replaceChildren();
+      $("recordCount").textContent = "";
+
+      resetForm();
+      clearMessage("recordsMessage");
+      clearMessage("searchMessage");
+
+      const url = new URL(window.location.href);
+      url.searchParams.delete("patientId");
+      window.history.replaceState({}, "", url);
+    }
+
+    function createElement(tag, className, text) {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    }
+
+    function formatDate(value) {
+      if (!value) return "Not provided";
+
+      const date = new Date(`${value}T00:00:00`);
+
+      if (Number.isNaN(date.getTime())) return String(value);
+
+      return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    // =========================
+    // AUTHENTICATION AND PROFILE
+    // =========================
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      try {
+        const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+
+        if (!profileSnapshot.exists()) {
+          await signOut(auth);
+          window.location.replace("/login.html");
+          return;
+        }
+
+        const profile = profileSnapshot.data();
+
+        if (profile.role !== "doctor") {
+          window.location.replace("/patient-dashboard.html");
+          return;
+        }
+
+        doctorUid = user.uid;
+        doctorVerified = profile.verificationStatus === "verified";
+
+        const name = profile.fullName || user.displayName || "Doctor";
+        const firstName = name.trim().split(/\s+/)[0] || "D";
+
+        $("sidebarName").textContent = name;
+        $("avatarLetter").textContent = firstName.charAt(0).toUpperCase();
+
+        if (!doctorVerified) {
+          $("searchButton").disabled = true;
+
+          showMessage(
+            "searchMessage",
+            "Your doctor account is pending verification. An administrator must verify your account before you can manage patient records."
+          );
+
+          return;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const patientId = params.get("patientId");
+
+        if (patientId) {
+          $("patientUid").value = patientId;
+          await loadPatient(patientId);
+        }
+      } catch (error) {
+        console.error("Doctor profile error:", error);
+
+        showMessage(
+          "searchMessage",
+          "Could not load your doctor profile. Check your Firestore rules and connection."
+        );
+      }
+    });
+
+    // =========================
+    // PATIENT SEARCH
+    // =========================
+
+    $("searchForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!doctorUid || !doctorVerified) {
+        showMessage("searchMessage", "A verified doctor account is required.");
+        return;
+      }
+
+      const patientId = $("patientUid").value.trim();
+
+      if (!patientId) {
+        showMessage("searchMessage", "Enter a patient UID.");
+        return;
+      }
+
+      if (patientId === doctorUid) {
+        showMessage("searchMessage", "Enter the patient's UID, not your own UID.");
+        return;
+      }
+
+      await loadPatient(patientId);
+    });
+
+    async function loadPatient(patientId) {
+      if (operationInProgress) return;
+
+      operationInProgress = true;
+      $("searchButton").disabled = true;
+      $("searchButton").textContent = "Checking access...";
+      clearMessage("searchMessage");
+      resetWorkspace();
+
+      try {
+        if (!doctorUid || !doctorVerified) {
+          throw new Error("Your doctor account is not verified.");
+        }
+
+        const accessId = `${doctorUid}_${patientId}`;
+
+        const accessSnapshot = await getDoc(
+          doc(db, "doctorPatientAccess", accessId)
+        );
+
+        if (!accessSnapshot.exists()) {
+          throw new Error("No patient authorisation was found for your account.");
+        }
+
+        const access = accessSnapshot.data();
+
+        if (
+          access.doctorId !== doctorUid ||
+          access.patientId !== patientId ||
+          access.active !== true
+        ) {
+          throw new Error("Patient access is inactive or does not match.");
+        }
+
+        const patientSnapshot = await getDoc(doc(db, "users", patientId));
+
+        if (!patientSnapshot.exists()) {
+          throw new Error("The patient profile could not be found.");
+        }
+
+        const patient = patientSnapshot.data();
+
+        if (patient.role !== "patient") {
+          throw new Error("The supplied UID does not belong to a patient account.");
+        }
+
+        selectedPatientUid = patientId;
+        selectedPatientName = patient.fullName || "Patient";
+
+        $("selectedPatientName").textContent = selectedPatientName;
+        $("selectedPatientUid").textContent = `Patient UID: ${patientId}`;
+        $("patientBanner").classList.add("show");
+        $("workspace").classList.remove("hidden");
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("patientId", patientId);
+        window.history.replaceState({}, "", url);
+
+        showMessage(
+          "searchMessage",
+          "Patient authorisation verified.",
+          "success"
+        );
+
+        resetForm();
+        await loadRecords();
+      } catch (error) {
+        console.error("Patient lookup error:", error);
+
+        if (error.code === "permission-denied") {
+          showMessage(
+            "searchMessage",
+            "Firestore denied access. Confirm the doctor is verified, the access document is correct, and your rules allow this authorised read."
+          );
+        } else {
+          showMessage(
+            "searchMessage",
+            error.message || "Unable to load this patient."
+          );
+        }
+      } finally {
+        operationInProgress = false;
+        $("searchButton").disabled = !doctorVerified;
+        $("searchButton").textContent = "Load records";
+      }
+    }
+
+    // =========================
+    // LOAD MEDICAL RECORDS
+    // =========================
+
+    async function loadRecords() {
+      if (!selectedPatientUid) return;
+
+      $("recordList").replaceChildren(
+        createElement("div", "empty", "Loading medical records...")
+      );
+
+      clearMessage("recordsMessage");
+
+      try {
+        const recordsQuery = query(
+          collection(db, "medicalRecords"),
+          where("patientId", "==", selectedPatientUid),
+          where("doctorId", "==", doctorUid)
+        );
+
+        const snapshot = await getDocs(recordsQuery);
+
+        $("recordList").replaceChildren();
+        $("recordCount").textContent = `(${snapshot.size})`;
+
+        if (snapshot.empty) {
+          $("recordList").append(
+            createElement(
+              "div",
+              "empty",
+              "No medical records found for this patient. Use the form to add the first record."
+            )
+          );
+
+          return;
+        }
+
+        const records = snapshot.docs.map(item => ({
+          id: item.id,
+          ...item.data()
+        }));
+
+        records.sort((a, b) =>
+          String(b.recordDate || "").localeCompare(String(a.recordDate || ""))
+        );
+
+        for (const record of records) {
+          $("recordList").append(createRecordCard(record));
+        }
+      } catch (error) {
+        console.error("Records loading error:", error);
+
+        $("recordList").replaceChildren(
+          createElement(
+            "div",
+            "empty",
+            "Unable to load records. Check the Firestore rules and make sure this doctor is authorised for the selected patient."
+          )
+        );
+
+        if (error.code === "permission-denied") {
+          showMessage("recordsMessage", "Firestore denied the records query.");
+        } else {
+          showMessage("recordsMessage", "Could not load the medical records.");
+        }
+      }
+    }
+
+    // =========================
+    // RECORD DISPLAY
+    // =========================
+
+    function createRecordCard(record) {
+      const card = createElement("article", "record-card");
+      const top = createElement("div", "record-top");
+      const titleGroup = document.createElement("div");
+
+      titleGroup.append(
+        createElement("h3", "record-title", record.title || "Untitled record"),
+        createElement("span", "record-type", record.type || "Other")
+      );
+
+      const date = createElement(
+        "div",
+        "record-meta",
+        formatDate(record.recordDate)
+      );
+
+      top.append(titleGroup, date);
+      card.append(top);
+
+      const meta = createElement(
+        "div",
+        "record-meta",
+        `Provider: ${record.provider || "Not provided"}`
+      );
+
+      card.append(meta);
+
+      if (record.notes) {
+        card.append(createElement("p", "record-notes", record.notes));
+      }
+
+      const actions = createElement("div", "record-actions");
+
+      const editButton = createElement("button", "secondary", "Edit");
+      editButton.type = "button";
+      editButton.addEventListener("click", () => beginEdit(record));
+
+      const deleteButton = createElement("button", "danger", "Delete");
+      deleteButton.type = "button";
+      deleteButton.addEventListener("click", () => removeRecord(record));
+
+      actions.append(editButton, deleteButton);
+      card.append(actions);
+
+      return card;
+    }
+
+    // =========================
+    // EDIT RECORD
+    // =========================
+
+    function beginEdit(record) {
+      editingRecordId = record.id;
+
+      $("recordTitle").value = record.title || "";
+
+      $("recordType").value = allowedTypes.includes(record.type)
+        ? record.type
+        : "Other";
+
+      $("recordDate").value = record.recordDate || "";
+      $("provider").value = record.provider || "";
+      $("notes").value = record.notes || "";
+
+      $("formTitle").textContent = "Edit medical record";
+      $("saveButton").textContent = "Save changes";
+      $("cancelEditButton").classList.remove("hidden");
+
+      clearMessage("formMessage");
+      $("recordTitle").focus();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("cancelEditButton").addEventListener("click", resetForm);
+
+    // =========================
+    // CREATE OR UPDATE RECORD
+    // =========================
+
+    $("recordForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (!doctorUid || !doctorVerified || !selectedPatientUid) {
+        showMessage("formMessage", "Search for an authorised patient first.");
+        return;
+      }
+
+      if (operationInProgress) return;
+
+      const title = $("recordTitle").value.trim();
+      const type = $("recordType").value;
+      const recordDate = $("recordDate").value;
+      const provider = $("provider").value.trim();
+      const notes = $("notes").value.trim();
+
+      if (!title || !recordDate || !provider || !notes) {
+        showMessage("formMessage", "Complete all required fields.");
+        return;
+      }
+
+      if (!allowedTypes.includes(type)) {
+        showMessage("formMessage", "Choose a valid record type.");
+        return;
+      }
+
+      // IMPORTANT:
+      // doctorId is required by the Firestore medicalRecords rules.
+      const recordData = {
+        patientId: selectedPatientUid,
+        doctorId: doctorUid,
+        title,
+        type,
+        recordDate,
+        provider,
+        notes
+      };
+
+      operationInProgress = true;
+      $("saveButton").disabled = true;
+      $("cancelEditButton").disabled = true;
+      clearMessage("formMessage");
+
+      try {
+        // Recheck patient authorisation before writing.
+        const accessSnapshot = await getDoc(
+          doc(
+            db,
+            "doctorPatientAccess",
+            `${doctorUid}_${selectedPatientUid}`
+          )
+        );
+
+        if (
+          !accessSnapshot.exists() ||
+          accessSnapshot.data().doctorId !== doctorUid ||
+          accessSnapshot.data().patientId !== selectedPatientUid ||
+          accessSnapshot.data().active !== true
+        ) {
+          throw new Error(
+            "Your authorisation for this patient is no longer active."
+          );
+        }
+
+        if (editingRecordId) {
+          await updateDoc(
+            doc(db, "medicalRecords", editingRecordId),
+            {
+              ...recordData,
+              updatedAt: serverTimestamp()
+            }
+          );
+
+          resetForm();
+
+          showMessage(
+            "formMessage",
+            "Medical record updated successfully.",
+            "success"
+          );
+        } else {
+          await addDoc(collection(db, "medicalRecords"), {
+            ...recordData,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+
+          resetForm();
+
+          showMessage(
+            "formMessage",
+            "Medical record added successfully.",
+            "success"
+          );
+        }
+
+        await loadRecords();
+      } catch (error) {
+        console.error("Saving record error:", error);
+
+        if (error.code === "permission-denied") {
+          showMessage(
+            "formMessage",
+            "Firestore denied this write. Verify the medicalRecords rules, allowed field names, and patient authorisation."
+          );
+        } else {
+          showMessage(
+            "formMessage",
+            error.message || "Unable to save the record."
+          );
+        }
+      } finally {
+        operationInProgress = false;
+        $("saveButton").disabled = false;
+        $("cancelEditButton").disabled = false;
+      }
+    });
+
+    // =========================
+    // DELETE RECORD
+    // =========================
+
+    async function removeRecord(record) {
+      if (!selectedPatientUid || !doctorVerified || operationInProgress) {
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `Delete "${record.title || "this record"}"? This action cannot be undone.`
+      );
+
+      if (!confirmed) return;
+
+      operationInProgress = true;
+
+      try {
+        const accessSnapshot = await getDoc(
+          doc(
+            db,
+            "doctorPatientAccess",
+            `${doctorUid}_${selectedPatientUid}`
+          )
+        );
+
+        if (
+          !accessSnapshot.exists() ||
+          accessSnapshot.data().doctorId !== doctorUid ||
+          accessSnapshot.data().patientId !== selectedPatientUid ||
+          accessSnapshot.data().active !== true
+        ) {
+          throw new Error(
+            "Your authorisation for this patient is no longer active."
+          );
+        }
+
+        await deleteDoc(doc(db, "medicalRecords", record.id));
+
+        if (editingRecordId === record.id) {
+          resetForm();
+        }
+
+        await loadRecords();
+
+        showMessage(
+          "recordsMessage",
+          "Medical record deleted.",
+          "success"
+        );
+      } catch (error) {
+        console.error("Delete record error:", error);
+
+        if (error.code === "permission-denied") {
+          showMessage(
+            "recordsMessage",
+            "Firestore denied deletion. Check the security rules and patient authorisation."
+          );
+        } else {
+          showMessage(
+            "recordsMessage",
+            error.message || "Unable to delete the record."
+          );
+        }
+      } finally {
+        operationInProgress = false;
+      }
+    }
+
+    // =========================
+    // CHANGE PATIENT
+    // =========================
+
+    $("changePatientButton").addEventListener("click", () => {
+      resetWorkspace();
+      $("patientUid").value = "";
+      $("patientUid").focus();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // =========================
+    // LOG OUT
+    // =========================
+
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.replace("/login.html");
+      } catch (error) {
+        console.error("Logout error:", error);
+        alert("Unable to log out. Please try again.");
+      }
+    });
+  </script>
+
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>

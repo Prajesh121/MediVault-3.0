@@ -1,0 +1,45 @@
+MEDIVAULT PEOPLE DIRECTORY - INSTALL NOTES
+
+WHAT THIS UPDATE ADDS
+- Username field during new patient/doctor registration.
+- Patient accounts can opt in/out of a minimal public directory listing.
+- People Directory page linked from patient and doctor dashboards.
+- Search by username (prefix search).
+- No medical records, email, phone, date of birth or address are exposed by the directory.
+- Existing Firebase UIDs remain internal identifiers.
+
+IMPORTANT LIMITATIONS
+- Patient directory listings are opt-in. Patients must sign in and enable discoverability on People Directory.
+- Doctor listings are NOT automatically published. An administrator must publish only verified doctors.
+- This release adds discovery/search, not automatic connection approval. Existing doctorPatientAccess authorization remains in force. Searching for a person does NOT grant medical-record access or enable messaging.
+- Existing accounts need a one-time migration. Do not bulk-publish patient profiles without their consent.
+
+INSTALL
+1. Back up your existing MediVault folder and Firestore rules.
+2. Extract this ZIP and use this project folder as your working copy.
+3. Open PowerShell in MediVault_3_0 and run:
+   Set-ExecutionPolicy -Scope Process Bypass -Force
+   npm install
+4. Deploy updated Firestore rules only after reviewing them:
+   firebase use medivault-bff40
+   firebase deploy --only firestore:rules
+   If Firebase CLI asks to log in, run: firebase login
+5. Start MediVault using .\Start-MediVault.ps1.
+
+EXISTING ACCOUNT MIGRATION
+- Existing users do not automatically receive a username. Ask them to update/re-register only through a planned migration; do NOT delete existing accounts.
+- For each verified doctor, create publicUserDirectory/{username} in Firestore Console with fields:
+  uid (string), username (string), usernameLower (string), displayName (string), displayNameLower (string), role='doctor', discoverable=true, specialization (string), verificationStatus='verified'.
+  Only publish after checking users/{uid}.role == 'doctor' and verificationStatus == 'verified'.
+- Existing patients should choose a username and explicitly opt in. Do not publish them without consent.
+
+TEST
+1. Create a test patient with a unique username.
+2. Log in as that patient and open People Directory; enable discoverability.
+3. Log in as a verified doctor with an admin-published directory entry.
+4. Search the patient's username from the doctor account.
+5. Confirm search shows only name/username and does not expose medical records.
+6. Confirm doctor records/messages remain blocked unless an active doctorPatientAccess grant already exists.
+
+SECURITY NOTE
+This is a prototype directory feature. Before production, add a trusted backend/Cloud Function to publish verified doctor listings and implement a patient-approved connection-request workflow. Firestore rules must remain the final authority; hiding UI elements is not security.

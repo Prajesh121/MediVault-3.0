@@ -1,0 +1,660 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | MediVault</title>
+  <style>
+    :root {
+      --blue: #2875f5;
+      --dark-blue: #1b3154;
+      --background: #f3f7fc;
+      --muted: #7085a5;
+      --border: #dce7f7;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--background);
+      color: var(--dark-blue);
+    }
+    a { color: inherit; text-decoration: none; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 266px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 26px 19px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+    }
+    .brand {
+      margin: 0 12px 27px;
+      color: var(--dark-blue);
+      font-size: 29px;
+      font-weight: 850;
+      letter-spacing: -1.4px;
+    }
+    .brand span { color: var(--blue); }
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 16px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: #f6f9ff;
+    }
+    .user-avatar {
+      display: grid;
+      place-items: center;
+      width: 47px;
+      height: 47px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--blue);
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+      overflow: hidden;
+    }
+    .user-avatar img, .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .user-name {
+      font-size: 15px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+    .user-role { margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .nav-label {
+      margin: 22px 12px 11px;
+      color: #879ab6;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+    }
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 14px 13px;
+      margin-bottom: 4px;
+      border-radius: 11px;
+      color: #536b8d;
+      font-size: 14px;
+      font-weight: 650;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-link:hover { background: #f1f6ff; color: var(--blue); }
+    .nav-link.active { background: #eaf2ff; color: var(--blue); }
+    .nav-icon {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      font-size: 15px;
+    }
+    .sidebar-divider { height: 1px; margin: 15px 10px; background: var(--border); }
+    .workspace-card {
+      margin-top: 11px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #f9fbff;
+    }
+    .workspace-title {
+      margin-bottom: 16px;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1px;
+    }
+    .workspace-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .workspace-value { color: var(--blue); font-weight: 800; }
+    .logout-link { margin-top: auto; padding-top: 25px; }
+    .main { flex: 1; min-width: 0; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      min-height: 94px;
+      padding: 24px 40px;
+    }
+    .topbar-label {
+      color: #7488a7;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.5px;
+    }
+    .topbar h1 { margin: 9px 0 0; font-size: 33px; letter-spacing: -1px; }
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #506987;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .content { max-width: 1500px; margin: 0 auto; padding: 12px 48px 40px; }
+    .page-intro {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+    .eyebrow {
+      color: #7187a8;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: 1.7px;
+    }
+    .page-intro h2 { margin: 17px 0 13px; font-size: 34px; letter-spacing: -1px; }
+    .page-intro p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+    .overview-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: white;
+      color: #526b8d;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .profile-hero {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      min-height: 230px;
+      padding: 32px;
+      margin-bottom: 40px;
+      overflow: hidden;
+      border: 1px solid #d9e7fb;
+      border-radius: 24px;
+      background: linear-gradient(115deg, #ffffff, #edf4ff);
+      box-shadow: 0 8px 25px rgba(34, 82, 145, 0.035);
+    }
+    .hero-avatar {
+      display: grid;
+      place-items: center;
+      width: 94px;
+      height: 94px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border-radius: 25px;
+      background: linear-gradient(145deg, #377cf6, #2050dc);
+      box-shadow: 0 12px 25px rgba(37, 99, 235, 0.2);
+      color: white;
+      font-size: 37px;
+      font-weight: 800;
+    }
+    .hero-details { min-width: 0; }
+    .hero-details h2 {
+      margin: 22px 0 8px;
+      font-size: 28px;
+      letter-spacing: -0.6px;
+      overflow-wrap: anywhere;
+    }
+    .hero-details p { margin: 0 0 15px; color: #6b83a6; font-size: 15px; }
+    .account-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      border: 1px solid #d9e7fb;
+      border-radius: 10px;
+      background: #fff;
+      color: #315b9c;
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .hero-watermark { margin-left: auto; color: #d7e6ff; font-size: 66px; font-weight: 300; }
+    .section-heading { margin: 0 0 10px; font-size: 22px; letter-spacing: -0.5px; }
+    .section-description { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .information-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+    .info-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 100px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: white;
+      box-shadow: 0 5px 15px rgba(35, 82, 145, 0.02);
+    }
+    .info-icon {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 15px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .info-icon.blue { background: #e7f0ff; color: #2563eb; }
+    .info-icon.purple { background: #f0eaff; color: #7c3aed; }
+    .info-icon.green { background: #dcfce7; color: #15803d; }
+    .info-icon.orange { background: #ffedd5; color: #c2410c; }
+    .info-content { min-width: 0; }
+    .info-label {
+      margin-bottom: 10px;
+      color: #8094b2;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.2px;
+    }
+    .info-value {
+      color: #274269;
+      font-size: 15px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+      line-height: 1.5;
+    }
+    .footer-note { margin-top: 25px; color: #7c8fac; font-size: 12px; line-height: 1.7; }
+    .message {
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      color: #526b8d;
+      line-height: 1.6;
+    }
+    @media (max-width: 1100px) {
+      .sidebar { width: 225px; }
+      .content { padding: 12px 26px 32px; }
+      .topbar { padding: 22px 26px; }
+    }
+    @media (max-width: 760px) {
+      .layout { display: block; }
+      .sidebar {
+        width: 100%;
+        padding: 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand { margin-bottom: 20px; }
+      .nav-label { margin-top: 16px; }
+      .logout-link { margin-top: 0; }
+      .topbar { min-height: 75px; padding: 20px; }
+      .topbar h1 { font-size: 28px; }
+      .content { padding: 12px 18px 28px; }
+      .page-intro { flex-direction: column; }
+      .page-intro h2 { font-size: 29px; }
+      .profile-hero { align-items: flex-start; flex-direction: column; gap: 20px; padding: 24px; }
+      .hero-watermark { display: none; }
+      .hero-avatar { width: 78px; height: 78px; border-radius: 21px; }
+      .hero-details h2 { margin-top: 15px; font-size: 25px; }
+      .information-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 400px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .info-card { padding: 16px; }
+      .info-icon { width: 44px; height: 44px; }
+    }
+  
+/* Profile settings: consistent, accessible privacy and account controls */
+.mv-settings-panel{margin:28px 0 42px;padding:28px;background:#fff;border:1px solid #dce8e7;border-radius:22px;box-shadow:0 12px 34px rgba(18,48,48,.06)}
+.mv-settings-heading{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.mv-settings-kicker{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#688783}
+.mv-settings-heading h2{margin:7px 0;font-size:27px;color:#15383b}
+.mv-settings-heading p,.mv-setting-row p{margin:5px 0 0;color:#71868b;line-height:1.55;font-size:14px}
+.mv-settings-group{border-top:1px solid #e7efed;padding:20px 0}
+.mv-settings-group h3{margin:0 0 13px;color:#173b3d;font-size:17px}
+.mv-setting-row{display:flex;gap:24px;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid #eef3f2}
+.mv-setting-row:first-of-type{border-top:0}
+.mv-setting-row>div:first-child{min-width:220px;max-width:650px}
+.mv-setting-row strong,.mv-toggle-row strong{color:#203e42;font-size:14px}
+.mv-password-fields,.mv-delete-fields{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.mv-password-fields input,.mv-delete-fields input,.mv-setting-row select{min-width:180px;max-width:230px;padding:11px 12px;border:1px solid #d7e5e2;border-radius:10px;background:#fbfdfc;color:#1d383c}
+.mv-btn{border:1px solid #d4e3e0;border-radius:10px;background:#f7fbfa;padding:11px 14px;color:#24464a;font-weight:700;cursor:pointer}
+.mv-btn-primary{background:#087f75;border-color:#087f75;color:#fff}
+.mv-btn-warning{background:#fff7e8;border-color:#f0d7a8;color:#895c15}
+.mv-btn-danger{background:#fff1f0;border-color:#efc5c1;color:#b42318}
+.mv-btn:disabled{opacity:.55;cursor:wait}
+.mv-toggle-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid #eef3f2;cursor:pointer}
+.mv-toggle-row small{display:block;color:#71868b;margin-top:4px}
+.mv-toggle-row input{width:19px;height:19px;accent-color:#087f75}
+.mv-danger-row{background:#fffafa;margin:10px -12px 0;padding:18px 12px;border-radius:14px;border-top:1px solid #f6dddd}
+.mv-settings-status{display:none;margin:10px 0 0;padding:12px 14px;border-radius:11px;background:#edf5ff;color:#285a91;font-size:14px}
+.mv-settings-status.show{display:block}
+.mv-settings-status[data-type="success"]{background:#eaf7ef;color:#17633a}
+.mv-settings-status[data-type="error"]{background:#fff0ef;color:#a52b25}
+.mv-settings-status[data-type="warning"]{background:#fff7e8;color:#895c15}
+@media(max-width:800px){.mv-settings-panel{padding:20px}.mv-setting-row{align-items:stretch;flex-direction:column;gap:12px}.mv-password-fields,.mv-delete-fields{justify-content:flex-start}.mv-password-fields input,.mv-delete-fields input{max-width:none;flex:1 1 100%}}
+
+</style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+
+<style id="mv-dedicated-settings-page">
+body.mv-dedicated-settings .content{max-width:1180px!important;margin:0 auto!important;padding:clamp(22px,4vw,52px)!important}
+body.mv-dedicated-settings .content>*:not(.mv-settings-panel):not(.footer):not(.footer-note){display:none!important}
+body.mv-dedicated-settings .mv-settings-panel{display:block!important;margin:8px 0 34px!important;padding:clamp(24px,4vw,42px)!important}
+body.mv-dedicated-settings .mv-settings-heading h2{font-size:clamp(30px,3vw,40px)!important;letter-spacing:-.04em!important}
+body.mv-dedicated-settings .mv-settings-heading:before{content:"ACCOUNT CENTRE";display:block;font-size:10px;font-weight:800;letter-spacing:.16em;color:#116b66;margin-bottom:8px}
+body.mv-dedicated-settings .mv-settings-group{background:#fbfdfd!important;border:1px solid #e8eff0!important;border-radius:16px!important;padding:20px!important;margin:18px 0!important}
+body.mv-dedicated-settings .mv-settings-group h3{font-size:15px!important;letter-spacing:.02em!important}
+body.mv-dedicated-settings .mv-setting-row{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:18px 0!important;border-bottom:1px solid #e9eff0!important}
+body.mv-dedicated-settings .mv-setting-row:last-child{border-bottom:0!important}
+body.mv-dedicated-settings .mv-setting-row>div:first-child{min-width:220px}
+body.mv-dedicated-settings .mv-setting-row strong{font-size:14px!important}
+body.mv-dedicated-settings .mv-setting-row p{max-width:570px!important}
+body.mv-dedicated-settings .mv-password-fields,body.mv-dedicated-settings .mv-delete-fields{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+body.mv-dedicated-settings .mv-password-fields input{width:180px}
+body.mv-dedicated-settings .mv-delete-fields input{width:210px}
+body.mv-dedicated-settings .mv-toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #e9eff0}
+body.mv-dedicated-settings .mv-toggle-row:last-child{border-bottom:0}
+body.mv-dedicated-settings .mv-toggle-row small{display:block;color:#718396;margin-top:4px}
+@media(max-width:760px){body.mv-dedicated-settings .mv-setting-row{align-items:stretch!important;flex-direction:column!important;gap:12px!important}body.mv-dedicated-settings .mv-password-fields,body.mv-dedicated-settings .mv-delete-fields{justify-content:flex-start}body.mv-dedicated-settings .mv-password-fields input,body.mv-dedicated-settings .mv-delete-fields input{width:100%}}
+</style>
+<link rel="stylesheet" href="/css/medivault-premium-system.css">
+  <link rel="stylesheet" href="/css/account-experience-redesign.css">
+</head>
+<body class="mv-dedicated-settings">
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="doctor-dashboard.html">Medi<span>Vault</span></a>
+      <div class="user-card">
+        <div class="user-avatar" id="sidebarAvatar">D</div>
+        <div>
+          <div class="user-name" id="sidebarName">Doctor</div>
+          <div class="user-role">Doctor</div>
+        </div>
+      </div>
+      <div class="nav-label">DOCTOR WORKSPACE</div>
+      <a class="nav-link" href="doctor-dashboard.html"><span class="nav-icon">⌂</span>Dashboard</a>
+      <a class="nav-link" href="medical-records.html"><span class="nav-icon">▣</span>Medical Records</a>
+      <a class="nav-link" href="my-patients.html"><span class="nav-icon">♙</span>My Patients</a>
+      <a class="nav-link" href="appointments.html"><span class="nav-icon">▦</span>Appointments</a>
+      <a class="nav-link" href="prescriptions.html"><span class="nav-icon">▤</span>Prescriptions</a>
+      <a class="nav-link" href="messages.html"><span class="nav-icon">✉</span>Messages</a>
+      <a class="nav-link" href="doctor-assistant.html"><span class="nav-icon">AI</span>AI Health Assistant</a>
+      <div class="sidebar-divider"></div>
+      <a class="nav-link" href="doctor-profile.html"><span class="nav-icon">◉</span>Profile</a>
+      <a class="nav-link active" href="doctor-settings.html"><span class="nav-icon">⚙</span>Settings</a>
+      <div class="workspace-card">
+        <div class="workspace-title">DOCTOR WORKSPACE</div>
+        <div class="workspace-row">
+          <span><span class="status-dot"></span> System status</span>
+          <span class="workspace-value">READY</span>
+        </div>
+        <div class="workspace-row">
+          <span>Account</span>
+          <span class="workspace-value" id="workspaceAccount">LOCAL</span>
+        </div>
+      </div>
+      <div class="logout-link">
+        <a class="nav-link" href="login.html" id="logoutLink"><span class="nav-icon">↪</span>Logout</a>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="topbar-label">HEALTH MANAGEMENT</div>
+          <h1>Settings</h1>
+        </div>
+        <div class="live-status">
+          <span class="status-dot"></span>
+          <span id="dataStatus">Profile overview</span>
+        </div>
+      </header>
+      <div class="content">
+        <section class="page-intro">
+          <div>
+            <div class="eyebrow">ACCOUNT MANAGEMENT</div>
+            <h2>My Profile</h2>
+            <p>Manage your professional account information.</p>
+          </div>
+          <div class="overview-badge"><span class="status-dot"></span>Account Overview</div>
+        </section>
+        <div id="profileMessage" class="message" hidden></div>
+        <section class="profile-hero">
+          <div class="hero-avatar" id="heroAvatar">D</div>
+          <div class="hero-details">
+            <div class="eyebrow">WELCOME TO MEDIVAULT</div>
+            <h2 id="heroName">Doctor</h2>
+            <p id="heroDescription">Healthcare Professional</p>
+            <div class="account-badge"><span class="status-dot"></span>Doctor Account</div>
+          </div>
+          <div class="hero-watermark" aria-hidden="true">+</div>
+        </section>
+        <section>
+          <h2 class="section-heading">Personal Information</h2>
+          <p class="section-description">Your registered account details.</p>
+          <div class="information-grid">
+            <article class="info-card">
+              <div class="info-icon blue">P</div>
+              <div class="info-content">
+                <div class="info-label">FULL NAME</div>
+                <div class="info-value" id="fullName">Doctor</div>
+              </div>
+            </article>
+            <article class="info-card">
+              <div class="info-icon purple">@</div>
+              <div class="info-content">
+                <div class="info-label">EMAIL ADDRESS</div>
+                <div class="info-value" id="emailAddress">Not available</div>
+              </div>
+            </article>
+            <article class="info-card">
+              <div class="info-icon green">✓</div>
+              <div class="info-content">
+                <div class="info-label">ACCOUNT ROLE</div>
+                <div class="info-value" id="accountRole">Doctor</div>
+              </div>
+            </article>
+            <article class="info-card">
+              <div class="info-icon orange">F</div>
+              <div class="info-content">
+                <div class="info-label">AUTHENTICATION</div>
+                <div class="info-value" id="authenticationMethod">Not verified</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+<section class="mv-settings-panel" aria-labelledby="privacySettingsTitle">
+  <div class="mv-settings-heading"><div><span class="mv-settings-kicker">PREFERENCES & SECURITY</span><h2 id="privacySettingsTitle">Settings</h2><p>Control your privacy, notifications and account access.</p></div></div>
+  <div class="mv-settings-group">
+    <h3>Privacy & security</h3>
+    <div class="mv-setting-row"><div><strong>Change password</strong><p>Confirm your current password before choosing a new one.</p></div>
+        <div class="mv-password-fields"><input id="mvCurrentPassword" type="password" autocomplete="current-password" placeholder="Current password"><input id="mvNewPassword" type="password" autocomplete="new-password" minlength="8" placeholder="New password (8+ characters)"><button class="mv-btn mv-btn-primary" id="mvChangePassword" type="button">Update password</button></div></div>
+    <div class="mv-setting-row"><div><strong>Profile visibility</strong><p>Choose whether your account can appear in permitted user searches.</p></div><select id="mvVisibility"><option value="authorized_only">Only authorized users</option><option value="hidden">Hidden from account search</option></select></div>
+  </div>
+  <div class="mv-setting-row"><div><strong>Confirm identity for sensitive actions</strong><p>Enter your current password before signing out all devices or changing account status.</p></div><input id="mvConfirmPassword" type="password" autocomplete="current-password" placeholder="Current password"></div>
+  <div class="mv-settings-group">
+    <h3>Notifications</h3>
+    <label class="mv-toggle-row"><span><strong>Email notifications</strong><small>Receive important account updates by email.</small></span><input id="mvEmailNotifications" type="checkbox" checked></label>
+    <label class="mv-toggle-row"><span><strong>Appointment reminders</strong><small>Receive reminders about appointment changes.</small></span><input id="mvAppointmentReminders" type="checkbox" checked></label>
+  </div>
+  <div class="mv-settings-group">
+    <h3>Account access</h3>
+    <div class="mv-setting-row"><div><strong>Sign out all devices</strong><p>Revoke other active sessions. You will need to sign in again on this device.</p></div><button class="mv-btn" id="mvSignOutAll" type="button">Sign out all devices</button></div>
+    <div class="mv-setting-row"><div><strong>Temporarily deactivate account</strong><p>Pause your account. Sign in again and confirm reactivation to restore access.</p></div><button class="mv-btn mv-btn-warning" id="mvDeactivate" type="button">Deactivate temporarily</button></div>
+    <div class="mv-setting-row mv-danger-row"><div><strong>Permanently delete account</strong><p>Removes your login and profile. Official clinical records may be retained where required by record-retention rules. This action cannot be undone.</p></div><div class="mv-delete-fields"><input id="mvDeleteConfirmation" placeholder='Type DELETE MY ACCOUNT' autocomplete="off"><button class="mv-btn mv-btn-danger" id="mvDeleteAccount" type="button">Permanently delete</button></div></div>
+  </div>
+  <p id="mvSettingsStatus" class="mv-settings-status" role="status" aria-live="polite"></p>
+</section>
+
+        <p class="footer-note">
+          Account details are displayed from Firebase. Access to doctor features must also be protected by Firestore security rules and backend authorization.
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import { auth, db, doc, getDoc, signOut } from "./js/firebase.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    function setText(id, value) {
+      const element = $(id);
+      if (element) element.textContent = value;
+    }
+
+    function initialsFor(name) {
+      return (name || "Doctor")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part.charAt(0))
+        .join("")
+        .toUpperCase();
+    }
+
+    function showMessage(message) {
+      const element = $("profileMessage");
+      if (element) {
+        element.hidden = false;
+        element.textContent = message;
+      }
+      setText("dataStatus", "Profile status");
+    }
+
+    function displayProfile(user, profile) {
+      const name =
+        profile.name ||
+        profile.fullName ||
+        profile.displayName ||
+        user.displayName ||
+        "Doctor";
+
+      const specialty =
+        profile.specialty ||
+        profile.specialization ||
+        profile.designation ||
+        "Healthcare Professional";
+
+      const email = user.email || profile.email || "Not available";
+      const initials = initialsFor(name);
+
+      setText("sidebarName", name);
+      setText("heroName", name);
+      setText("heroDescription", specialty);
+      setText("fullName", name);
+      setText("emailAddress", email);
+      setText("accountRole", profile.role || "Not available");
+      setText(
+        "authenticationMethod",
+        user.providerData?.map((provider) => provider.providerId).join(", ") ||
+          "Firebase Authentication"
+      );
+      setText("sidebarAvatar", initials);
+      setText("heroAvatar", initials);
+      setText("workspaceAccount", "FIREBASE");
+      setText("dataStatus", "Connected to Firebase");
+
+      const message = $("profileMessage");
+      if (message) message.hidden = true;
+    }
+
+    async function loadDoctorProfile(user) {
+      setText("dataStatus", "Loading profile...");
+      showMessage("Loading your account information from Firebase...");
+
+      try {
+        const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+
+        if (!profileSnapshot.exists()) {
+          await signOut(auth);
+          window.location.replace("login.html");
+          return;
+        }
+
+        const profile = profileSnapshot.data();
+
+        if (profile.uid !== user.uid || profile.role !== "doctor") {
+          await signOut(auth);
+          window.location.replace("login.html");
+          return;
+        }
+
+        if (profile.verificationStatus !== "verified") {
+          await signOut(auth);
+          window.location.replace("login.html");
+          return;
+        }
+
+        displayProfile(user, profile);
+      } catch (error) {
+        console.error("Unable to load doctor profile:", error);
+        showMessage(
+          "Unable to load your profile from Firebase. Check your internet connection and Firestore security rules, then reload the page."
+        );
+        setText("dataStatus", "Connection error");
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      loadDoctorProfile(user);
+    });
+
+    const logoutLink = $("logoutLink");
+
+    if (logoutLink) {
+      logoutLink.addEventListener("click", async (event) => {
+        event.preventDefault();
+
+        if (!window.confirm("Do you want to log out of MediVault?")) {
+          return;
+        }
+
+        try {
+          await signOut(auth);
+          window.location.replace("login.html");
+        } catch (error) {
+          console.error("Logout failed:", error);
+          showMessage("Logout failed. Please try again.");
+        }
+      });
+    }
+  </script>
+
+  <script type="module" src="/js/account-settings.js"></script>
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>

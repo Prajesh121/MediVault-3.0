@@ -1,0 +1,135 @@
+/* MediVault layout stabilization layer. Loaded after legacy page CSS and theme CSS. */
+:root{--mv-sidebar-width:264px;--mv-page-gutter:clamp(18px,2.6vw,40px)}
+html,body{min-height:100%;max-width:100%;overflow-x:hidden}
+body{margin:0!important;background:#f3f7f6!important;color:#173238!important}
+*,*::before,*::after{box-sizing:border-box}
+/* Fixed sidebar with a dedicated scrollable navigation region and anchored footer. */
+aside.sidebar,.sidebar{
+ position:fixed!important;inset:0 auto 0 0!important;width:var(--mv-sidebar-width)!important;min-width:var(--mv-sidebar-width)!important;max-width:var(--mv-sidebar-width)!important;
+ height:100vh!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:20px 14px 14px!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;overflow:hidden!important;z-index:1000!important;
+ background:linear-gradient(180deg,#102f34 0%,#0b252a 100%)!important;border:0!important;border-right:1px solid rgba(255,255,255,.1)!important;
+ box-shadow:5px 0 24px rgba(10,35,39,.09)!important;color:#e4efec!important
+}
+aside.sidebar .brand,aside.sidebar .sidebar-brand{flex:0 0 auto!important;display:flex!important;align-items:center!important;min-height:42px!important;margin:0 0 18px 4px!important;padding:4px 6px!important;color:#fff!important;font-size:24px!important;line-height:1.15!important;letter-spacing:-.8px!important;text-decoration:none!important}
+aside.sidebar .brand span,aside.sidebar .sidebar-brand span{color:#c2f06b!important}
+aside.sidebar .mini-profile,aside.sidebar .profile-mini,aside.sidebar .user-card{flex:0 0 auto!important;margin:0 0 17px!important;min-width:0!important}
+aside.sidebar .nav-label{flex:0 0 auto!important;margin:4px 9px 9px!important;padding:0!important;color:#91ada7!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.35px!important;line-height:1.4!important}
+aside.sidebar nav.mv-unified-nav,aside.sidebar nav.mv-nav-scroll{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;gap:4px!important;width:100%!important;min-width:0!important;min-height:0!important;
+ margin:0!important;padding:0 2px 8px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin;scrollbar-color:#42666a transparent
+}
+aside.sidebar nav.mv-unified-nav a{
+ flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:42px!important;
+ margin:0!important;padding:9px 11px!important;border:1px solid transparent!important;border-radius:10px!important;
+ background:transparent!important;color:#c6d9d5!important;font-size:13px!important;font-weight:600!important;line-height:1.3!important;text-align:left!important;text-decoration:none!important;white-space:normal!important;overflow-wrap:anywhere!important;box-shadow:none!important
+}
+aside.sidebar nav.mv-unified-nav a::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#668b84}
+aside.sidebar nav.mv-unified-nav a:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+aside.sidebar nav.mv-unified-nav a.active,aside.sidebar nav.mv-unified-nav a[aria-current=page]{background:rgba(194,240,107,.14)!important;border-color:rgba(194,240,107,.2)!important;color:#d1fa79!important;font-weight:750!important}
+aside.sidebar nav.mv-unified-nav a.active::before,aside.sidebar nav.mv-unified-nav a[aria-current=page]::before{background:#c2f06b;box-shadow:0 0 0 4px rgba(194,240,107,.13)}
+/* Keep all logout variants in normal flex flow; never overlay the last nav item. */
+aside.sidebar .sidebar-bottom,aside.sidebar .logout-link,aside.sidebar .mv-sidebar-logout-wrap{position:static!important;inset:auto!important;flex:0 0 auto!important;width:100%!important;margin:8px 0 0!important;padding:10px 0 0!important;background:transparent!important}
+aside.sidebar button.logout,aside.sidebar .logout,aside.sidebar .sidebar-logout,aside.sidebar .mv-sidebar-logout,aside.sidebar a.logout-link,aside.sidebar .logout-link a,aside.sidebar #logoutButton,aside.sidebar #logoutLink{
+ position:static!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:100%!important;min-height:43px!important;margin:8px 0 0!important;padding:10px 12px!important;
+ border:1px solid rgba(255,255,255,.17)!important;border-radius:11px!important;background:rgba(255,255,255,.07)!important;color:#f0f7f5!important;font-size:13px!important;font-weight:700!important;text-decoration:none!important;box-shadow:none!important
+}
+aside.sidebar .sidebar-bottom .sidebar-logout{margin-top:0!important}
+aside.sidebar .privacy-note,aside.sidebar .workspace-card{flex:0 1 auto!important;max-height:115px!important;overflow:auto!important;margin:5px 0 8px!important;padding:10px!important;border-radius:10px!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.1)!important;color:#dcebe7!important}
+/* Offset only the top-level content sibling. Never offset nested main.page elements. */
+body>aside.sidebar~.workspace{margin:0 0 0 var(--mv-sidebar-width)!important;width:calc(100% - var(--mv-sidebar-width))!important;max-width:none!important;min-width:0!important;min-height:100vh!important}
+body>aside.sidebar~main.main,body>aside.sidebar~main.page,body>aside.sidebar~.main-area{margin:0 0 0 var(--mv-sidebar-width)!important;width:calc(100% - var(--mv-sidebar-width))!important;max-width:none!important;min-width:0!important;min-height:100vh!important}
+body>aside.sidebar~.workspace>.topbar,body>aside.sidebar~.workspace>header{width:100%!important;max-width:none!important}
+body>aside.sidebar~.workspace>main.page{width:calc(100% - 2*var(--mv-page-gutter))!important;max-width:1480px!important;min-width:0!important;margin:26px auto 36px!important;padding:0!important}
+body>aside.sidebar~main.main{padding:30px var(--mv-page-gutter)!important}
+body>aside.sidebar~main.main>*{min-width:0!important;max-width:100%!important}
+body>aside.sidebar~.workspace .chat-card,body>aside.sidebar~.workspace .assistant-card{width:100%!important;max-width:none!important;min-width:0!important;margin-left:0!important;margin-right:0!important}
+body>aside.sidebar~.workspace .messages,body>aside.sidebar~.workspace .chat-body{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+body>aside.sidebar~.workspace .chat-card>*{min-width:0!important}
+body>aside.sidebar~main.main .panel,body>aside.sidebar~main.main .banner,body>aside.sidebar~main.main .layout{width:100%!important;max-width:100%!important;min-width:0!important}
+body>aside.sidebar~main.main .layout{grid-template-columns:minmax(260px,.78fr) minmax(0,1.5fr)!important;align-items:start!important}
+/* Consistent spacing, typography, forms and cards without changing application behaviour. */
+body:has(aside.sidebar) h1{font-size:clamp(25px,2.2vw,34px)!important;line-height:1.18!important;letter-spacing:-.7px!important}
+body:has(aside.sidebar) h2{line-height:1.3!important}
+body:has(aside.sidebar) .panel,body:has(aside.sidebar) .banner,body:has(aside.sidebar) .chat-card{border-radius:17px!important}
+body:has(aside.sidebar) input,body:has(aside.sidebar) select,body:has(aside.sidebar) textarea{max-width:100%!important;min-width:0!important}
+body:has(aside.sidebar) img,body:has(aside.sidebar) iframe,body:has(aside.sidebar) canvas{max-width:100%}
+@media(max-width:900px){:root{--mv-sidebar-width:232px;--mv-page-gutter:20px}aside.sidebar,.sidebar{padding:16px 11px 12px!important}aside.sidebar nav.mv-unified-nav a{min-height:40px!important;font-size:12px!important;padding:8px 9px!important}body>aside.sidebar~main.main{padding:22px 20px!important}body>aside.sidebar~main.main .layout{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:680px){
+ :root{--mv-sidebar-width:0px;--mv-page-gutter:15px}
+ aside.sidebar,.sidebar{position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;padding:12px!important;overflow:visible!important;border-right:0!important;border-bottom:1px solid rgba(255,255,255,.1)!important}
+ aside.sidebar .brand,aside.sidebar .sidebar-brand{margin:0 0 8px 3px!important;font-size:20px!important}
+ aside.sidebar .mini-profile,aside.sidebar .profile-mini,aside.sidebar .user-card{margin-bottom:9px!important}
+ aside.sidebar nav.mv-unified-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;flex:none!important;max-height:190px!important;overflow-y:auto!important;padding-bottom:4px!important}
+ aside.sidebar nav.mv-unified-nav a{min-height:37px!important;font-size:11px!important}
+ aside.sidebar .privacy-note,aside.sidebar .workspace-card{display:none!important}
+ aside.sidebar .sidebar-bottom{margin-top:5px!important;padding-top:5px!important}
+ body>aside.sidebar~.workspace,body>aside.sidebar~main.main,body>aside.sidebar~main.page,body>aside.sidebar~.main-area{margin:0!important;width:100%!important;max-width:100%!important}
+ body>aside.sidebar~.workspace>main.page{width:calc(100% - 30px)!important;margin:18px auto 28px!important}
+ body>aside.sidebar~main.main{padding:20px 15px!important}
+}
+/* Higher-specificity corrections for legacy theme rules loaded earlier. */
+body:has(aside.sidebar)>aside.sidebar~.workspace{margin-left:var(--mv-sidebar-width)!important;width:calc(100% - var(--mv-sidebar-width))!important;max-width:none!important;min-width:0!important}
+body:has(aside.sidebar)>aside.sidebar~main.main,body:has(aside.sidebar)>aside.sidebar~main.page,body:has(aside.sidebar)>aside.sidebar~.main-area{margin-left:var(--mv-sidebar-width)!important;width:calc(100% - var(--mv-sidebar-width))!important;max-width:none!important;min-width:0!important}
+body:has(aside.sidebar)>aside.sidebar~.workspace>main.page{width:calc(100% - 2*var(--mv-page-gutter))!important;max-width:1480px!important;margin:26px auto 36px!important;padding:0!important}
+body:has(aside.sidebar)>aside.sidebar~main.main .layout{display:grid!important;grid-template-columns:minmax(260px,.78fr) minmax(0,1.5fr)!important;align-items:start!important}
+@media(max-width:900px){body:has(aside.sidebar)>aside.sidebar~main.main .layout{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:680px){body:has(aside.sidebar)>aside.sidebar~.workspace,body:has(aside.sidebar)>aside.sidebar~main.main,body:has(aside.sidebar)>aside.sidebar~main.page,body:has(aside.sidebar)>aside.sidebar~.main-area{margin:0!important;width:100%!important;max-width:100%!important}}
+
+/* FINAL SIDEBAR REPAIR: one navigation list, one scroll container, one anchored footer. */
+:root{--mv-sidebar-width:264px}
+body:has(aside.sidebar){overflow-x:hidden!important}
+body aside.sidebar.mv-sidebar-stable{
+  position:fixed!important;top:0!important;left:0!important;bottom:0!important;right:auto!important;
+  width:var(--mv-sidebar-width)!important;min-width:var(--mv-sidebar-width)!important;max-width:var(--mv-sidebar-width)!important;
+  height:100vh!important;height:100dvh!important;max-height:100dvh!important;min-height:0!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+  overflow:hidden!important;padding:18px 14px 14px!important;margin:0!important;
+}
+body aside.sidebar.mv-sidebar-stable>.brand,
+body aside.sidebar.mv-sidebar-stable>.sidebar-brand{flex:0 0 auto!important}
+body aside.sidebar.mv-sidebar-stable>.nav-label{flex:0 0 auto!important;margin:8px 8px 10px!important}
+body aside.sidebar.mv-sidebar-stable>nav.mv-unified-nav{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:stretch!important;
+  min-height:0!important;min-width:0!important;width:100%!important;max-height:none!important;
+  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+  margin:0!important;padding:0 2px 12px!important;gap:4px!important;
+}
+body aside.sidebar.mv-sidebar-stable>nav.mv-unified-nav>a{
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;width:100%!important;
+  min-height:42px!important;height:auto!important;margin:0!important;padding:9px 11px!important;
+  white-space:normal!important;overflow-wrap:anywhere!important;
+}
+body aside.sidebar.mv-sidebar-stable>.sidebar-bottom,
+body aside.sidebar.mv-sidebar-stable>.logout-link,
+body aside.sidebar.mv-sidebar-stable>.mv-sidebar-logout-wrap,
+body aside.sidebar.mv-sidebar-stable>button.logout,
+body aside.sidebar.mv-sidebar-stable>button.mv-sidebar-logout,
+body aside.sidebar.mv-sidebar-stable>a.sidebar-logout,
+body aside.sidebar.mv-sidebar-stable>#logoutButton,
+body aside.sidebar.mv-sidebar-stable>#logoutLink{
+  display:flex!important;position:static!important;inset:auto!important;flex:0 0 auto!important;
+  width:100%!important;max-height:none!important;margin:8px 0 0!important;padding:8px 0 0!important;
+}
+body aside.sidebar.mv-sidebar-stable .workspace-card,
+body aside.sidebar.mv-sidebar-stable .workspace-selector,
+body aside.sidebar.mv-sidebar-stable .sidebar-workspace-select{display:none!important}
+/* Neutralise legacy page-specific nav layout rules after the shared navigation is built. */
+body aside.sidebar.mv-sidebar-stable nav.mv-unified-nav{grid-template-columns:none!important;grid-auto-flow:row!important}
+body aside.sidebar.mv-sidebar-stable nav.mv-unified-nav a{float:none!important;position:static!important;transform:none!important}
+/* Header bars should blend into the page canvas rather than render as an isolated white strip. */
+body:has(aside.sidebar) .page-header,
+body:has(aside.sidebar) .page-header h1,
+body:has(aside.sidebar) .heading,
+body:has(aside.sidebar) .heading h1{background:transparent!important;box-shadow:none!important}
+@media(max-width:680px){
+  body aside.sidebar.mv-sidebar-stable{position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;max-height:none!important;overflow:visible!important}
+  body aside.sidebar.mv-sidebar-stable>nav.mv-unified-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;flex:0 1 auto!important;max-height:34vh!important;overflow-y:auto!important}
+  body aside.sidebar.mv-sidebar-stable>.sidebar-bottom,
+  body aside.sidebar.mv-sidebar-stable>button.logout,
+  body aside.sidebar.mv-sidebar-stable>button.mv-sidebar-logout,
+  body aside.sidebar.mv-sidebar-stable>#logoutButton,
+  body aside.sidebar.mv-sidebar-stable>#logoutLink{margin-top:8px!important}
+}
+body aside.sidebar.mv-sidebar-stable>.sidebar-bottom{flex-direction:column!important;align-items:stretch!important;justify-content:flex-end!important;margin-top:auto!important;padding-top:10px!important}
+body aside.sidebar.mv-sidebar-stable>.sidebar-bottom>.privacy-note{max-height:100px!important;overflow:auto!important}

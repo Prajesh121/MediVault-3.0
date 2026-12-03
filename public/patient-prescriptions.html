@@ -1,0 +1,820 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f7fc">
+  <title>My Prescriptions | MediVault</title>
+
+  <style>
+    :root {
+      --primary: #2864e8;
+      --ink: #192e50;
+      --muted: #788ba9;
+      --bg: #f4f7fc;
+      --border: #dfe8f6;
+      --white: #ffffff;
+      --danger: #c62828;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button, input { font: inherit; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 250px;
+      padding: 28px 18px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+    }
+
+    .brand {
+      font-size: 27px;
+      font-weight: 850;
+      letter-spacing: -1px;
+      margin: 0 0 35px 8px;
+    }
+
+    .brand span { color: var(--primary); }
+
+    .nav-label {
+      margin: 0 10px 12px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .nav { display: grid; gap: 6px; }
+
+    .nav a {
+      display: block;
+      padding: 13px 12px;
+      border-radius: 11px;
+      color: #536b91;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav a:hover,
+    .nav a.active {
+      background: #edf3ff;
+      color: var(--primary);
+    }
+
+    .main { margin-left: 250px; min-height: 100vh; }
+
+    .topbar {
+      min-height: 78px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 20px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .topbar strong { display: block; font-size: 17px; }
+    .topbar small { display: block; margin-top: 4px; color: var(--muted); }
+
+    .content { padding: 32px; max-width: 1450px; margin: auto; }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--muted);
+    }
+
+    h1 { margin: 10px 0; font-size: 34px; letter-spacing: -1px; }
+    .subtitle { color: var(--muted); line-height: 1.7; }
+
+    .notice {
+      margin: 22px 0;
+      padding: 17px;
+      border-radius: 12px;
+      background: #edf3ff;
+      color: #2453ad;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .stat, .panel, .prescription {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 5px 20px rgba(30, 65, 120, .025);
+    }
+
+    .stat { padding: 22px; }
+    .stat-label { color: var(--muted); font-size: 14px; }
+    .stat-value { margin-top: 12px; font-size: 30px; font-weight: 800; }
+    .stat-help { margin-top: 5px; color: var(--muted); font-size: 13px; }
+
+    .panel { padding: 24px; }
+    .panel h2 { margin: 0 0 8px; font-size: 21px; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .search {
+      flex: 1;
+      min-width: 220px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      outline: none;
+    }
+
+    .search:focus { border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px 17px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: .6; cursor: wait; }
+
+    .prescription-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 17px;
+    }
+
+    .prescription { padding: 22px; min-width: 0; }
+
+    .prescription-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .prescription h3 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+
+    .badge {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 6px 10px;
+      background: #e9f7ee;
+      color: #187341;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .details { display: grid; gap: 12px; }
+
+    .detail {
+      padding-bottom: 11px;
+      border-bottom: 1px solid #edf1f8;
+    }
+
+    .detail:last-child { border-bottom: 0; padding-bottom: 0; }
+
+    .detail-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .message {
+      padding: 14px;
+      border-radius: 10px;
+      margin: 14px 0;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .message.show { display: block; }
+    .message.error { background: #fff0f0; color: var(--danger); }
+    .message.info { background: #edf3ff; color: #2453ad; }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 45px 18px;
+      border: 1px dashed #cbd8eb;
+      border-radius: 14px;
+      line-height: 1.7;
+    }
+
+    .footer {
+      padding: 28px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 950px) {
+      .sidebar { width: 205px; }
+      .main { margin-left: 205px; }
+      .content { padding: 23px; }
+      .prescription-list { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 650px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        padding: 16px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand { margin: 0 0 15px 5px; }
+      .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main { margin-left: 0; }
+      .topbar { padding: 17px; }
+      .content { padding: 18px; }
+      h1 { font-size: 29px; }
+      .stats { grid-template-columns: 1fr; }
+      .panel { padding: 17px; }
+    }
+  
+/* Shared MediVault patient sidebar theme */
+aside.sidebar{background:#fff!important;color:#192e50!important;border-right:1px solid #dfe8f6!important}
+aside.sidebar .brand,aside.sidebar .sidebar-brand{color:#2864e8!important;font-size:27px!important;font-weight:850!important;letter-spacing:-1px!important;text-decoration:none!important;margin-bottom:32px!important}
+aside.sidebar .brand span,aside.sidebar .sidebar-brand span{color:#111827!important}
+aside.sidebar .nav-label{color:#788ba9!important;font-size:11px!important;font-weight:800!important;letter-spacing:1.2px!important;margin:0 10px 12px!important}
+aside.sidebar nav a,aside.sidebar .nav-link,aside.sidebar .sidebar-nav a{display:block!important;width:100%;padding:12px 14px!important;margin:0 0 5px!important;border:0!important;border-radius:10px!important;background:transparent;color:#536b91!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;text-align:left;transition:background .18s ease,color .18s ease}
+aside.sidebar nav a:hover,aside.sidebar nav a.active,aside.sidebar .nav-link:hover,aside.sidebar .nav-link.active,aside.sidebar .sidebar-nav a:hover,aside.sidebar .sidebar-nav a.active{background:#edf3ff!important;color:#2864e8!important;font-weight:700!important}
+
+
+
+
+:root { --mv-sidebar-width: 250px; }
+html, body { min-height: 100%; }
+body { overflow-x: hidden; }
+aside.sidebar {
+  position: fixed !important; top: 0 !important; left: 0 !important; right: auto !important;
+  width: 250px !important; min-width: 250px !important; max-width: 250px !important;
+  height: 100vh !important; min-height: 100vh !important; box-sizing: border-box !important;
+  padding: 28px 18px !important; display: flex !important; flex-direction: column !important;
+  align-items: stretch !important; gap: 0 !important; overflow-y: auto !important; overflow-x: hidden !important;
+  z-index: 100 !important; background: #fff !important; color: #192e50 !important;
+  border-right: 1px solid #dfe8f6 !important;
+}
+aside.sidebar .brand, aside.sidebar .sidebar-brand {
+  display: block !important; flex: 0 0 auto !important; margin: 0 0 34px 8px !important;
+  padding: 0 !important; color: #2864e8 !important; font-family: inherit !important;
+  font-size: 27px !important; line-height: 1.2 !important; font-weight: 850 !important;
+  letter-spacing: -1px !important; text-decoration: none !important;
+}
+aside.sidebar .brand span, aside.sidebar .sidebar-brand span { color: #111827 !important; }
+aside.sidebar .nav-label, aside.sidebar .side-label {
+  display: block !important; flex: 0 0 auto !important; margin: 0 10px 12px !important;
+  padding: 0 !important; color: #788ba9 !important; font-size: 11px !important;
+  line-height: 1.4 !important; font-weight: 800 !important; letter-spacing: 1.2px !important;
+}
+aside.sidebar nav, aside.sidebar .nav, aside.sidebar .sidebar-nav {
+  display: flex !important; flex: 0 0 auto !important; flex-direction: column !important;
+  align-items: stretch !important; gap: 5px !important; width: 100% !important;
+  min-width: 0 !important; overflow: visible !important;
+}
+aside.sidebar nav a, aside.sidebar .nav a, aside.sidebar .nav-link, aside.sidebar .sidebar-nav a {
+  display: flex !important; align-items: center !important; flex: 0 0 auto !important;
+  width: 100% !important; min-height: 44px !important; box-sizing: border-box !important;
+  margin: 0 !important; padding: 12px 14px !important; border: 0 !important;
+  border-radius: 10px !important; background: transparent !important; color: #536b91 !important;
+  font-family: inherit !important; font-size: 14px !important; line-height: 20px !important;
+  font-weight: 600 !important; text-align: left !important; text-decoration: none !important;
+  white-space: nowrap !important; transition: background-color .15s ease, color .15s ease !important;
+}
+aside.sidebar nav a:hover, aside.sidebar nav a.active, aside.sidebar nav a[aria-current="page"],
+aside.sidebar .nav-link:hover, aside.sidebar .nav-link.active,
+aside.sidebar .sidebar-nav a:hover, aside.sidebar .sidebar-nav a.active {
+  background: #edf3ff !important; color: #2864e8 !important; font-weight: 600 !important;
+}
+aside.sidebar .side-note {
+  margin-top: auto !important; background: #f8faff !important;
+  border: 1px solid #dfe8f6 !important; border-radius: 12px !important; color: #788ba9 !important;
+}
+aside.sidebar .side-note strong { color: #192e50 !important; }
+body > .layout { display: block !important; min-height: 100vh !important; }
+body > .layout > main, body > main, main.main, main.page, .main, .main-area, .workspace {
+  margin-left: 250px !important; width: calc(100% - 250px) !important;
+  min-width: 0 !important; box-sizing: border-box !important;
+}
+@media (max-width: 760px) {
+  body > .layout { display: block !important; }
+  aside.sidebar {
+    position: relative !important; inset: auto !important; width: 100% !important;
+    min-width: 0 !important; max-width: none !important; height: auto !important;
+    min-height: 0 !important; padding: 18px 16px !important;
+  }
+  aside.sidebar .brand, aside.sidebar .sidebar-brand { margin: 0 0 16px 4px !important; }
+  aside.sidebar nav, aside.sidebar .nav, aside.sidebar .sidebar-nav {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  aside.sidebar .mv-sidebar-logout { margin: 12px 0 0 !important; }
+  aside.sidebar .side-note { display: none !important; }
+  body > .layout > main, body > main, main.main, main.page, .main, .main-area, .workspace {
+    margin-left: 0 !important; width: 100% !important;
+  }
+}
+
+/* Consistent sidebar logout placement */
+aside.sidebar .mv-sidebar-logout {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  margin: auto 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #dfe8f6 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #536b91 !important;
+  font-family: inherit !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+aside.sidebar .mv-sidebar-logout:hover {
+  background: #edf3ff !important;
+  color: #2864e8 !important;
+}
+aside.sidebar nav { margin-bottom: 16px !important; }
+
+</style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <aside class="sidebar"><a class="brand" href="./patient-dashboard.html">Medi<span>Vault</span></a><div class="nav-label">PATIENT MENU</div><nav class="nav" aria-label="Patient navigation"><a href="./patient-dashboard.html">Dashboard</a><a href="./patient-records.html">Medical Records</a><a href="./patient-appointments.html">Appointments</a><a href="./gis.html">Nearby Healthcare (GIS)</a><a href="./patient-prescriptions.html" class="active" aria-current="page">Prescriptions</a><a href="./patient-messages.html">Messages</a><a href="./patient-assistant.html">AI Assistant</a><a href="./patient-profile.html">My Profile</a>
+<a href="./health-intelligence.html">AI Health Intelligence</a>
+<a href="./recovery-tracker.html">Recovery Tracker</a></nav>
+    <button class="mv-sidebar-logout" id="logoutLink" type="button">Log out</button></aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <strong>My Prescriptions</strong>
+        <small id="patientEmail">Checking account...</small>
+      </div>
+      <button class="btn" id="refreshButton" type="button">Refresh</button>
+    </header>
+
+    <div class="content">
+      <div class="eyebrow">YOUR MEDICATION INFORMATION</div>
+      <h1>Prescriptions</h1>
+      <p class="subtitle">
+        View prescriptions shared with your MediVault account.
+        Contact your healthcare provider if you have questions about a prescription.
+      </p>
+
+      <div class="notice">
+        <strong>Read-only access:</strong>
+        This page displays prescription information saved in your account.
+        It does not allow you to create or change prescriptions.
+        Always follow instructions from your qualified healthcare provider.
+      </div>
+
+      <div id="pageMessage" class="message" role="status" aria-live="polite"></div>
+
+      <section class="stats">
+        <article class="stat">
+          <div class="stat-label">Total prescriptions</div>
+          <div class="stat-value" id="totalCount">—</div>
+          <div class="stat-help">Prescriptions found in your account</div>
+        </article>
+
+        <article class="stat">
+          <div class="stat-label">Medication entries</div>
+          <div class="stat-value" id="medicationCount">—</div>
+          <div class="stat-help">Medication items displayed</div>
+        </article>
+
+        <article class="stat">
+          <div class="stat-label">Latest prescription</div>
+          <div class="stat-value" id="latestDate" style="font-size:20px">—</div>
+          <div class="stat-help">Most recent prescription date</div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Find a prescription</h2>
+        <p class="subtitle">Search by medication, doctor, diagnosis, or instructions.</p>
+
+        <div class="toolbar">
+          <input
+            class="search"
+            id="searchInput"
+            type="search"
+            placeholder="Search prescriptions..."
+            aria-label="Search prescriptions"
+          >
+          <button class="btn" id="clearSearch" type="button">Clear search</button>
+        </div>
+
+        <div id="prescriptionList" class="prescription-list" aria-live="polite">
+          <div class="empty">Loading your prescriptions...</div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        © <span id="year"></span> MediVault · Healthcare, organised.
+        <br>Keep your medical information private and secure.
+      </footer>
+    </div>
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      collection,
+      getDocs,
+      query,
+      where,
+      signOut
+    } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    let currentUser = null;
+    let prescriptions = [];
+    let loading = false;
+
+    $("year").textContent = new Date().getFullYear();
+
+    function showMessage(text, type = "info") {
+      const el = $("pageMessage");
+      el.textContent = text;
+      el.className = `message show ${type}`;
+    }
+
+    function clearMessage() {
+      $("pageMessage").textContent = "";
+      $("pageMessage").className = "message";
+    }
+
+    function safeText(value, fallback = "Not provided") {
+      if (value === undefined || value === null || value === "") {
+        return fallback;
+      }
+
+      if (Array.isArray(value)) {
+        return value.map(item => String(item)).join(", ");
+      }
+
+      if (typeof value === "object") {
+        return JSON.stringify(value);
+      }
+
+      return String(value);
+    }
+
+    function formatDate(value) {
+      if (!value) return "Not provided";
+
+      let date;
+
+      if (typeof value?.toDate === "function") {
+        date = value.toDate();
+      } else if (typeof value === "number") {
+        date = new Date(value);
+      } else {
+        date = new Date(value);
+      }
+
+      if (Number.isNaN(date.getTime())) return safeText(value);
+
+      return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function getPrescriptionDate(item) {
+      return item.prescriptionDate
+        || item.date
+        || item.createdAt
+        || item.issuedAt
+        || null;
+    }
+
+    function getMedicationItems(item) {
+      if (Array.isArray(item.medications)) return item.medications;
+      if (Array.isArray(item.medicines)) return item.medicines;
+      if (item.medication) return [item.medication];
+      if (item.medicineName) return [item.medicineName];
+      return [];
+    }
+
+    function makeDetail(label, value) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "detail";
+
+      const labelEl = document.createElement("div");
+      labelEl.className = "detail-label";
+      labelEl.textContent = label;
+
+      const valueEl = document.createElement("div");
+      valueEl.className = "detail-value";
+      valueEl.textContent = safeText(value);
+
+      wrapper.append(labelEl, valueEl);
+      return wrapper;
+    }
+
+    function renderPrescriptions() {
+      const list = $("prescriptionList");
+      const search = $("searchInput").value.trim().toLowerCase();
+
+      const filtered = prescriptions.filter(item => {
+        const text = [
+          item.title,
+          item.medication,
+          item.medicineName,
+          item.doctorName,
+          item.prescribingDoctor,
+          item.diagnosis,
+          item.instructions,
+          item.dosage,
+          item.notes,
+          ...getMedicationItems(item).map(med => (
+            typeof med === "object" ? JSON.stringify(med) : String(med)
+          ))
+        ].join(" ").toLowerCase();
+
+        return text.includes(search);
+      });
+
+      list.replaceChildren();
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = prescriptions.length
+          ? "No prescriptions match your search."
+          : "No prescriptions were found for your account yet.";
+        list.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "prescription";
+
+        const header = document.createElement("div");
+        header.className = "prescription-header";
+
+        const title = document.createElement("h3");
+        title.textContent = safeText(
+          item.title || item.medication || item.medicineName,
+          "Prescription"
+        );
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = safeText(item.status, "Recorded");
+
+        header.append(title, badge);
+
+        const details = document.createElement("div");
+        details.className = "details";
+
+        details.appendChild(
+          makeDetail("Prescription date", formatDate(getPrescriptionDate(item)))
+        );
+
+        details.appendChild(
+          makeDetail("Prescribing doctor", item.doctorName || item.prescribingDoctor)
+        );
+
+        details.appendChild(
+          makeDetail("Diagnosis", item.diagnosis)
+        );
+
+        const meds = getMedicationItems(item);
+
+        if (meds.length) {
+          const medicationText = meds.map(med => {
+            if (typeof med === "string") return med;
+
+            return [
+              med.name || med.medicationName || med.medicineName,
+              med.dosage,
+              med.frequency,
+              med.duration,
+              med.instructions
+            ].filter(Boolean).join(" · ");
+          }).join("\n");
+
+          details.appendChild(makeDetail("Medication details", medicationText));
+        } else {
+          details.appendChild(
+            makeDetail("Dosage", item.dosage)
+          );
+        }
+
+        details.appendChild(
+          makeDetail("Instructions", item.instructions || item.notes)
+        );
+
+        details.appendChild(
+          makeDetail("Refills", item.refills)
+        );
+
+        card.append(header, details);
+        list.appendChild(card);
+      });
+    }
+
+    function updateStats() {
+      $("totalCount").textContent = prescriptions.length;
+
+      const medicationCount = prescriptions.reduce((total, item) => {
+        return total + Math.max(1, getMedicationItems(item).length);
+      }, 0);
+
+      $("medicationCount").textContent = prescriptions.length
+        ? medicationCount
+        : 0;
+
+      const dates = prescriptions
+        .map(getPrescriptionDate)
+        .filter(Boolean)
+        .map(value => {
+          if (typeof value?.toDate === "function") return value.toDate();
+          return new Date(value);
+        })
+        .filter(date => !Number.isNaN(date.getTime()))
+        .sort((a, b) => b - a);
+
+      $("latestDate").textContent = dates.length
+        ? dates[0].toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+          })
+        : "None";
+    }
+
+    async function loadPrescriptions() {
+      if (!currentUser || loading) return;
+
+      loading = true;
+      $("refreshButton").disabled = true;
+      $("refreshButton").textContent = "Loading...";
+      showMessage("Loading your prescriptions...");
+
+      try {
+        // Expected collection: prescriptions
+        // Expected patient ownership field: patientId = Firebase UID
+        const prescriptionsQuery = query(
+          collection(db, "prescriptions"),
+          where("patientId", "==", currentUser.uid)
+        );
+
+        const snapshot = await getDocs(prescriptionsQuery);
+
+        prescriptions = snapshot.docs.map(document => ({
+          id: document.id,
+          ...document.data()
+        }));
+
+        // Sort locally so a Firestore composite index is not required.
+        prescriptions.sort((a, b) => {
+          const dateA = getPrescriptionDate(a);
+          const dateB = getPrescriptionDate(b);
+
+          const timeA = dateA?.toDate
+            ? dateA.toDate().getTime()
+            : new Date(dateA || 0).getTime();
+
+          const timeB = dateB?.toDate
+            ? dateB.toDate().getTime()
+            : new Date(dateB || 0).getTime();
+
+          return (Number.isNaN(timeB) ? 0 : timeB)
+            - (Number.isNaN(timeA) ? 0 : timeA);
+        });
+
+        clearMessage();
+        updateStats();
+        renderPrescriptions();
+
+      } catch (error) {
+        console.error("Could not load prescriptions:", error);
+
+        prescriptions = [];
+        updateStats();
+        renderPrescriptions();
+
+        if (
+          error.code === "permission-denied" ||
+          error.code === "firestore/permission-denied"
+        ) {
+          showMessage(
+            "Access was denied by Firestore rules. The prescriptions query must be permitted for this signed-in patient.",
+            "error"
+          );
+        } else {
+          showMessage(
+            `Could not load prescriptions: ${error.message || "Unknown error"}`,
+            "error"
+          );
+        }
+
+      } finally {
+        loading = false;
+        $("refreshButton").disabled = false;
+        $("refreshButton").textContent = "Refresh";
+      }
+    }
+
+    $("refreshButton").addEventListener("click", loadPrescriptions);
+
+    $("searchInput").addEventListener("input", renderPrescriptions);
+
+    $("clearSearch").addEventListener("click", () => {
+      $("searchInput").value = "";
+      renderPrescriptions();
+    });
+
+    $("logoutLink").addEventListener("click", async event => {
+      event.preventDefault();
+
+      try {
+        await signOut(auth);
+        window.location.replace("./login.html");
+      } catch (error) {
+        console.error("Logout failed:", error);
+        showMessage("Could not log out. Please try again.", "error");
+      }
+    });
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.replace("./login.html");
+        return;
+      }
+
+      currentUser = user;
+      $("patientEmail").textContent = user.email || "Signed-in patient";
+
+      try {
+        await loadPrescriptions();
+      } catch (error) {
+        console.error("Prescription page initialization failed:", error);
+        showMessage("Unable to initialize the prescriptions page.", "error");
+      }
+    });
+  </script>
+
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>

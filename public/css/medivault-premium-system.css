@@ -1,0 +1,107 @@
+/* MediVault 3.0 — Premium clinical workspace system
+   Visual-only layer: no Firebase, routing, permissions, or application logic changes. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root{
+ --mv-premium-ink:#142b3b;--mv-premium-muted:#718396;--mv-premium-bg:#f3f6f8;
+ --mv-premium-surface:#fff;--mv-premium-line:#e2e9ed;--mv-premium-teal:#116b66;
+ --mv-premium-teal-dark:#0d5551;--mv-premium-mint:#e8f5f1;--mv-premium-lime:#c8f078;
+ --mv-premium-shadow:0 16px 42px rgba(22,47,60,.065);--mv-premium-radius:20px;
+}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;background:var(--mv-premium-bg)!important;color:var(--mv-premium-ink)!important}
+h1,h2,h3,h4{font-family:Manrope,"DM Sans",sans-serif!important;letter-spacing:-.035em}
+h1{font-weight:800!important;letter-spacing:-.045em!important}
+p{line-height:1.65}
+button,input,select,textarea{font:inherit}
+button,.btn,.mv-btn{border-radius:12px!important;font-weight:700!important;transition:transform .18s ease,box-shadow .18s ease,background .18s ease!important}
+button:not(:disabled):hover,.btn:not(:disabled):hover,.mv-btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 9px 22px rgba(17,107,102,.15)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(17,107,102,.2)!important;outline-offset:3px}
+input,select,textarea{border:1px solid #dce6e9!important;border-radius:12px!important;background:#fbfdfd!important;color:var(--mv-premium-ink)!important;min-height:44px}
+input:focus,select:focus,textarea:focus{border-color:#62a69d!important;box-shadow:0 0 0 4px rgba(17,107,102,.09)!important}
+.card,.panel,.section-card,.content-card,.stat-card,.metric-card,.dashboard-card,.record-card,.appointment-card,.tool-card,.profile-card,.info-card,.mv-settings-panel{
+ background:var(--mv-premium-surface)!important;border:1px solid var(--mv-premium-line)!important;border-radius:var(--mv-premium-radius)!important;box-shadow:var(--mv-premium-shadow)!important
+}
+table{border-collapse:separate!important;border-spacing:0!important;border-radius:14px!important;overflow:hidden}
+th{background:#f1f6f5!important;color:#526b70!important;font-size:11px!important;letter-spacing:.07em!important;text-transform:uppercase}
+td,th{border-bottom:1px solid #e9eff0!important}
+.notice,.info-banner,.alert-info,.privacy,.security-notice{border-radius:14px!important}
+.sidebar{box-shadow:8px 0 28px rgba(10,39,44,.08)!important}
+.topbar,.navbar{backdrop-filter:blur(16px) saturate(150%)}
+img{max-width:100%}
+
+/* Profile pages — editorial identity header and well-spaced information panels */
+body:has(.profile-header) .content,
+body:has(.profile-hero) .content{max-width:1480px!important;padding:clamp(22px,3vw,46px)!important}
+body:has(.profile-header) .content>.eyebrow,
+body:has(.profile-hero) .page-intro .eyebrow{color:var(--mv-premium-teal)!important;font-weight:800!important;letter-spacing:.16em!important}
+body:has(.profile-header) .content>h1,
+body:has(.profile-hero) .page-intro h2{font-size:clamp(32px,3.2vw,44px)!important;margin:9px 0 8px!important}
+body:has(.profile-header) .profile-header,
+body:has(.profile-hero) .profile-hero{
+ position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:26px;
+ padding:clamp(26px,4vw,42px)!important;margin:26px 0 24px!important;
+ border:1px solid rgba(255,255,255,.7)!important;border-radius:26px!important;
+ background:radial-gradient(circle at 88% 12%,rgba(200,240,120,.35),transparent 26%),linear-gradient(118deg,#123d43 0%,#176c67 58%,#dcefe7 150%)!important;
+ color:#fff!important;box-shadow:0 22px 52px rgba(18,75,75,.17)!important
+}
+body:has(.profile-header) .profile-header:after,
+body:has(.profile-hero) .profile-hero:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;border:1px solid rgba(255,255,255,.14);border-radius:50%;right:5%;top:-135px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)}
+body:has(.profile-header) .avatar,
+body:has(.profile-hero) .hero-avatar{width:92px!important;height:92px!important;min-width:92px!important;border-radius:25px!important;display:grid;place-items:center;background:rgba(255,255,255,.17)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;font-size:34px!important;font-weight:800!important;box-shadow:0 12px 28px rgba(0,0,0,.12)}
+body:has(.profile-header) .profile-header h2,
+body:has(.profile-hero) .hero-details h2{color:#fff!important;font-size:clamp(25px,2.6vw,34px)!important;margin:0 0 5px!important}
+body:has(.profile-header) .profile-header p,
+body:has(.profile-hero) .hero-details p{color:rgba(255,255,255,.78)!important}
+body:has(.profile-header) .badge,
+body:has(.profile-hero) .account-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 13px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important;background:rgba(255,255,255,.13)!important;color:#f3fff8!important;font-weight:700}
+body:has(.profile-header) .panel{padding:clamp(22px,3vw,34px)!important;margin:22px 0!important}
+body:has(.profile-header) .profile-section-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px}
+body:has(.profile-header) .profile-section-header h2,
+body:has(.profile-hero) .section-heading{font-size:23px!important;margin:0 0 5px!important}
+body:has(.profile-header) .form-grid,
+body:has(.profile-hero) .information-grid{gap:16px!important}
+body:has(.profile-header) .field label,
+body:has(.profile-hero) .info-label{font-size:11px!important;font-weight:800!important;letter-spacing:.09em!important;color:#758b91!important}
+body:has(.profile-header) .profile-value,
+body:has(.profile-hero) .info-card{border:1px solid #e5edef!important;border-radius:14px!important;background:linear-gradient(180deg,#fff,#f9fcfb)!important;padding:15px 17px!important;min-height:54px}
+body:has(.profile-hero) .information-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body:has(.profile-hero) .info-card{display:flex;align-items:center;gap:15px;padding:20px!important}
+body:has(.profile-hero) .info-icon{width:42px!important;height:42px!important;border-radius:13px!important;display:grid;place-items:center}
+.mv-settings-panel{padding:clamp(22px,3vw,34px)!important;margin:26px 0!important}
+.mv-settings-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.mv-settings-kicker{font-size:10px!important;font-weight:800!important;letter-spacing:.15em!important;color:var(--mv-premium-teal)!important}
+.mv-settings-heading h2{font-size:25px!important;margin:7px 0!important}
+.mv-settings-heading p,.mv-setting-row p{color:var(--mv-premium-muted)!important}
+.mv-settings-group{border:1px solid #e8eff0!important;border-radius:16px!important;padding:18px 20px!important;margin:16px 0!important;background:#fbfdfd!important}
+.mv-settings-group h3{font-size:15px!important;color:#31545a!important;margin:0 0 12px!important}
+.mv-setting-row{padding:17px 0!important;border-bottom:1px solid #eaf0f0!important;gap:22px!important}
+.mv-setting-row:last-child{border-bottom:0!important}
+.mv-setting-row strong,.mv-toggle-row strong{color:#203c46!important}
+.mv-btn-primary,.mv-btn{background:var(--mv-premium-teal)!important;color:white!important;border:1px solid var(--mv-premium-teal)!important;padding:11px 17px!important}
+.mv-btn-warning{background:#fff6e8!important;color:#9a5b13!important;border:1px solid #f1d7ad!important}
+.mv-btn-danger{background:#fff1f0!important;color:#a12e2a!important;border:1px solid #f0c8c5!important}
+.mv-danger-row{background:linear-gradient(90deg,#fff8f7,transparent)!important;padding:18px!important;border-radius:13px!important}
+@media(max-width:760px){
+ body:has(.profile-header) .profile-header,body:has(.profile-hero) .profile-hero{align-items:flex-start;flex-direction:column}
+ body:has(.profile-header) .profile-section-header{align-items:flex-start;flex-direction:column}
+ body:has(.profile-hero) .information-grid{grid-template-columns:1fr!important}
+ .mv-setting-row{align-items:flex-start!important;flex-direction:column!important}
+}
+
+/* Profile pages: polished account-profile experience inspired by modern social/product apps */
+body:has(.profile-header) .profile-header,body:has(.profile-hero) .profile-hero{min-height:190px!important;padding:clamp(26px,4vw,42px)!important;border-radius:26px!important}
+body:has(.profile-header) .avatar,body:has(.profile-hero) .hero-avatar{width:108px!important;height:108px!important;min-width:108px!important;border-radius:30px!important;border:4px solid rgba(255,255,255,.8)!important;box-shadow:0 10px 30px rgba(9,38,45,.2)!important}
+body:has(.profile-header) .profile-header>div:last-child,body:has(.profile-hero) .hero-details{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+body:has(.profile-header) .profile-header h2{font-size:clamp(26px,3vw,34px)!important;font-weight:800!important}
+body:has(.profile-header) .profile-header p{font-size:15px!important}
+body:has(.profile-header) .panel{padding:clamp(24px,3vw,36px)!important}
+body:has(.profile-header) .profile-section-header{padding-bottom:17px!important;border-bottom:1px solid #edf1f2!important}
+body:has(.profile-header) .profile-section-header h2{font-size:22px!important}
+body:has(.profile-header) .profile-value{background:#f8fbfa!important;border-color:#e5eeec!important;border-radius:13px!important}
+body:has(.profile-header) .actions{padding-top:4px}
+body:has(.profile-header) .content>.eyebrow{font-size:10px!important;letter-spacing:.17em!important}
+body:has(.profile-header) .content>h1{font-size:clamp(32px,3.5vw,42px)!important}
+body:has(.profile-hero) .profile-hero{background:radial-gradient(circle at 88% 12%,rgba(200,240,120,.32),transparent 26%),linear-gradient(118deg,#123d43 0%,#176c67 58%,#dcefe7 150%)!important}
+body:has(.profile-hero) .information-grid{gap:14px!important}
+body:has(.profile-hero) .info-card{border-radius:17px!important;min-height:96px!important}
+body:has(.profile-hero) .info-icon{border-radius:13px!important}

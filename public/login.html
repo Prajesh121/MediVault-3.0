@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f2f8fa">
+  <title>Log In | MediVault</title>
+  <link rel="stylesheet" href="/css/auth.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #183047;
+      background: #f2f8fa;
+    }
+
+    a {
+      color: #078895;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .topbar {
+      min-height: 76px;
+      padding: 16px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border-bottom: 1px solid #dce8ee;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #078895;
+      color: white;
+      font-size: 25px;
+    }
+
+    .login-layout {
+      width: min(1180px, 90%);
+      min-height: calc(100vh - 140px);
+      margin: 0 auto;
+      padding: 48px 0;
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      align-items: center;
+      gap: 64px;
+    }
+
+    .intro .eyebrow {
+      color: #078895;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .intro h1 {
+      margin: 25px 0;
+      font-size: clamp(36px, 4vw, 56px);
+      line-height: 1.12;
+    }
+
+    .intro h1 span {
+      color: #078895;
+    }
+
+    .intro p {
+      color: #657e94;
+      line-height: 1.8;
+      font-size: 16px;
+    }
+
+    .features {
+      margin-top: 28px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .features li {
+      margin: 20px 0;
+      font-weight: 600;
+      color: #39536a;
+    }
+
+    .login-card {
+      padding: 42px 40px;
+      background: #fff;
+      border: 1px solid #dce8ee;
+      border-radius: 22px;
+      box-shadow: 0 16px 45px rgba(23, 49, 70, 0.06);
+    }
+
+    .login-card h2 {
+      margin: 0 0 12px;
+      font-size: 32px;
+    }
+
+    .subtitle {
+      margin: 0 0 32px;
+      color: #657e94;
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 22px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 50px;
+      padding: 14px;
+      border: 1px solid #cfdee8;
+      border-radius: 10px;
+      background: #fff;
+      color: #183047;
+      font-size: 15px;
+    }
+
+    .field input:focus {
+      outline: 2px solid #078895;
+      outline-offset: 1px;
+      border-color: #078895;
+    }
+
+    .form-options {
+      margin: 6px 0 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #657e94;
+    }
+
+    .remember input {
+      accent-color: #078895;
+    }
+
+    .forgot-button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #078895;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-button {
+      width: 100%;
+      min-height: 52px;
+      border: 0;
+      border-radius: 10px;
+      background: #078895;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-button:hover {
+      background: #067580;
+    }
+
+    .primary-button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .form-message {
+      display: none;
+      margin: 0 0 20px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .form-message.info,
+    .form-message.success,
+    .form-message.error {
+      display: block;
+    }
+
+    .form-message.info {
+      color: #185b85;
+      background: #eaf5fc;
+    }
+
+    .form-message.success {
+      color: #17683b;
+      background: #eaf7ee;
+    }
+
+    .form-message.error {
+      color: #a12828;
+      background: #fff0f0;
+    }
+
+    .register-link {
+      margin: 30px 0 0;
+      text-align: center;
+      color: #657e94;
+      font-size: 14px;
+    }
+
+    .footer {
+      padding: 20px;
+      text-align: center;
+      color: #657e94;
+      font-size: 13px;
+    }
+
+    @media (max-width: 800px) {
+      .login-layout {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 36px 0;
+      }
+
+      .intro h1 {
+        font-size: 38px;
+      }
+
+      .login-card {
+        padding: 30px 24px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .topbar {
+        padding: 14px 5%;
+      }
+
+      .brand {
+        font-size: 21px;
+      }
+
+      .form-options {
+        align-items: flex-start;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="MediVault home">
+      <span class="brand-icon" aria-hidden="true">✚</span>
+      <span>MediVault</span>
+    </a>
+
+    <a href="/">← Back to Home</a>
+  </header>
+
+  <main class="login-layout">
+    <section class="intro">
+      <p class="eyebrow">WELCOME BACK</p>
+
+      <h1>Your healthcare, <span>all in one place.</span></h1>
+
+      <p>
+        Sign in to access your MediVault account and healthcare workspace.
+      </p>
+
+      <ul class="features">
+        <li>✓ Manage your healthcare information</li>
+        <li>✓ Access your account according to your role</li>
+        <li>✓ Keep track of your healthcare activities</li>
+      </ul>
+    </section>
+
+    <section class="login-card">
+      <h2>Welcome back</h2>
+      <p class="subtitle">Enter your account details to continue.</p>
+
+      <form id="loginForm" method="post" action="/login.html">
+        <div class="field">
+          <label for="loginEmail">Email address</label>
+          <input
+            type="email"
+            id="loginEmail"
+            name="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input
+            type="password"
+            id="loginPassword"
+            name="password"
+            placeholder="Enter your password"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <div class="form-options">
+          <label class="remember" for="rememberMe">
+            <input type="checkbox" id="rememberMe" name="rememberMe">
+            Remember me
+          </label>
+
+          <button
+            type="button"
+            id="forgotPassword"
+            class="forgot-button"
+          >
+            Forgot password?
+          </button>
+        </div>
+
+        <div
+          id="loginMessage"
+          class="form-message"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <button type="submit" id="loginButton" class="primary-button">
+          Log In
+        </button>
+      </form>
+
+      <p class="register-link">
+        Don't have an account?
+        <a href="/register.html">Create one</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    © <span id="year"></span> MediVault. Healthcare, organised.
+  </footer>
+
+  <script type="module" src="/js/login.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Emergency Health Card | MediVault 3.0</title><link rel="stylesheet" href="./css/medivault2.css"><style>
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feature-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;text-decoration:none;color:#172033;box-shadow:0 8px 24px #0f172a08;transition:.18s}
+.feature-card:hover{transform:translateY(-3px);border-color:#93c5fd;box-shadow:0 12px 28px #2563eb15}
+.feature-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#eaf1ff;color:#2563eb;font-size:22px;margin-bottom:12px}
+.feature-card h3{margin:0 0 6px;font-size:17px}.feature-card p{color:#64748b;font-size:13px;margin:0;line-height:1.55}
+textarea,input,select{font:inherit}.action{display:inline-block;background:#2563eb;color:white;border:0;border-radius:9px;padding:11px 16px;text-decoration:none;cursor:pointer;font-weight:650}.action.secondary{background:#eaf1ff;color:#1d4ed8}
+.result{white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;min-height:60px;margin-top:14px}
+.note{font-size:12px;color:#64748b;line-height:1.5}.field{margin:12px 0}.field label{display:block;font-weight:650;font-size:13px}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin-top:6px}
+</style>  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+</head><body data-role="patient">
+<header class="top"><a class="brand" href="/">MediVault <small>3.0</small></a><nav id="userNav"><a href="/login.html">Sign in</a></nav></header>
+<main class="wrap"><p><a class="action secondary" href="/patient-dashboard.html">← Back to dashboard</a></p>
+<section class="hero"><div><p class="eyebrow">EMERGENCY READINESS</p><h1>Emergency Health Card</h1><p>Create a printable summary of key information for use when communicating with emergency responders.</p></div><span class="hero-chip">MediVault Intelligence</span></section>
+<section class="panel"><h2>Emergency health card</h2><p class="muted">Prepare a concise emergency information card. Only include information you are comfortable sharing with emergency responders.</p>
+<div class="grid two"><div class="field"><label>Full name<input id="emName" autocomplete="name"></label></div><div class="field"><label>Emergency contact<input id="emContact" placeholder="Name and phone"></label></div><div class="field"><label>Known allergies<input id="emAllergy"></label></div><div class="field"><label>Important conditions<input id="emConditions"></label></div><div class="field"><label>Current medicines<input id="emMeds"></label></div><div class="field"><label>Blood group (if confirmed)<select id="emBlood"><option value="">Not specified</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div>
+<button class="action" id="printCard">Preview / print emergency card</button><p class="note">This form does not save to Firebase or create a public QR code. Printed cards can expose sensitive information if lost. Keep them secure and update them when details change.</p></section></main><script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc} from './js/firebase.js';
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));
+  if(!snap.exists()){location.replace('/login.html');return;}
+  const role=snap.data().role;
+  const required=document.body.dataset.role;
+  if(required && role!==required){alert('This feature is not available for this account type.');location.replace(role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html');return;}
+  const n=document.getElementById('userNav');
+  if(n)n.innerHTML=`<a href="${role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html'}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a><a href="/gis.html">GeoHealth GIS</a>`;
+ }catch(e){console.error(e);location.replace('/login.html');}
+});
+</script><script>document.getElementById('printCard').addEventListener('click',()=>{const ids=['emName','emContact','emAllergy','emConditions','emMeds','emBlood'];const labels=['Name','Emergency contact','Allergies','Important conditions','Current medicines','Blood group'];const rows=ids.map((id,i)=>`<p><b>${labels[i]}:</b> ${String(document.getElementById(id).value||'Not provided').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</p>`).join('');const w=window.open('','_blank');w.document.write(`<html><head><title>MediVault Emergency Card</title><style>body{font:16px Arial;padding:30px;max-width:700px;margin:auto}h1{color:#2563eb}p{padding:10px;border-bottom:1px solid #ddd}</style>    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body><h1>MediVault Emergency Health Card</h1>${rows}<p><small>Patient-provided information. Verify with the patient or authorised caregiver.</small></p></body></html>`);w.document.close();w.print();});</script></body></html>

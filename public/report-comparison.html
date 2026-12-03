@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Medical Report Comparison | MediVault 3.0</title><link rel="stylesheet" href="./css/medivault2.css"><style>
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feature-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;text-decoration:none;color:#172033;box-shadow:0 8px 24px #0f172a08;transition:.18s}
+.feature-card:hover{transform:translateY(-3px);border-color:#93c5fd;box-shadow:0 12px 28px #2563eb15}
+.feature-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#eaf1ff;color:#2563eb;font-size:22px;margin-bottom:12px}
+.feature-card h3{margin:0 0 6px;font-size:17px}.feature-card p{color:#64748b;font-size:13px;margin:0;line-height:1.55}
+textarea,input,select{font:inherit}.action{display:inline-block;background:#2563eb;color:white;border:0;border-radius:9px;padding:11px 16px;text-decoration:none;cursor:pointer;font-weight:650}.action.secondary{background:#eaf1ff;color:#1d4ed8}
+.result{white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;min-height:60px;margin-top:14px}
+.note{font-size:12px;color:#64748b;line-height:1.5}.field{margin:12px 0}.field label{display:block;font-weight:650;font-size:13px}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin-top:6px}
+</style>  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body data-role="patient">
+<header class="top"><a class="brand" href="/">MediVault <small>3.0</small></a><nav id="userNav"><a href="/login.html">Sign in</a></nav></header>
+<main class="wrap"><p><a class="action secondary" href="/patient-dashboard.html">← Back to dashboard</a></p>
+<section class="hero"><div><p class="eyebrow">LONGITUDINAL REPORT REVIEW</p><h1>AI Medical Report Comparison</h1><p>Compare reports from different dates to prepare a clearer discussion with your doctor.</p></div><span class="hero-chip">MediVault Intelligence</span></section>
+<section class="panel"><h2>Compare two medical reports</h2><p class="muted">Upload reports from different dates. Text is extracted in your browser and sent to your local MediVault AI service for a cautious comparison.</p>
+<div class="grid two"><div class="field"><label>Earlier report (PDF, JPG or PNG)<input type="file" id="oldFile" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"></label></div><div class="field"><label>Newer report (PDF, JPG or PNG)<input type="file" id="newFile" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/*"></label></div></div>
+<button class="action" id="compareBtn">Compare reports with AI</button><p class="note">Maximum 12 MB each. Text extraction depends on document quality. Review the result with your clinician; this is not a diagnosis.</p><div id="compareResult" class="result" aria-live="polite">Your comparison will appear here.</div></section></main><script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc} from './js/firebase.js';
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));
+  if(!snap.exists()){location.replace('/login.html');return;}
+  const role=snap.data().role;
+  const required=document.body.dataset.role;
+  if(required && role!==required){alert('This feature is not available for this account type.');location.replace(role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html');return;}
+  const n=document.getElementById('userNav');
+  if(n)n.innerHTML=`<a href="${role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html'}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a><a href="/gis.html">GeoHealth GIS</a>`;
+ }catch(e){console.error(e);location.replace('/login.html');}
+});
+</script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><script type="module">
+async function extract(f){if(!f)throw Error('Choose both reports.');if(f.size>12*1024*1024)throw Error('Each file must be under 12 MB.');
+ if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){if(!window.pdfjsLib)throw Error('PDF reader unavailable.');pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\\n';}return t;}
+ if(f.type.startsWith('image/')){if(!window.Tesseract)throw Error('Image OCR unavailable.');return (await Tesseract.recognize(f,'eng')).data.text;}throw Error('Use PDF, JPG or PNG files.');}
+document.getElementById('compareBtn').addEventListener('click',async()=>{const o=document.getElementById('compareResult');o.textContent='Extracting both reports…';try{const [a,b]=await Promise.all([extract(document.getElementById('oldFile').files[0]),extract(document.getElementById('newFile').files[0])]);if(!a.trim()||!b.trim())throw Error('Could not extract readable text from one report.');o.textContent='Comparing reports with MediVault AI…';const r=await fetch('http://127.0.0.1:8000/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'patient',question:'Compare these two medical reports, earlier then newer. Summarise only clearly supported changes, preserve units and reference ranges, identify values outside supplied ranges without diagnosing, list uncertainties and questions for the treating clinician. Never prescribe. EARLIER REPORT:\\n'+a.slice(0,5500)+'\\nNEWER REPORT:\\n'+b.slice(0,5500)})});const d=await r.json();if(!r.ok)throw Error(d.detail||'AI service failed');o.textContent=d.answer||d.response||JSON.stringify(d,null,2);}catch(e){o.textContent='Unable to compare: '+e.message;}});
+</script></body></html>

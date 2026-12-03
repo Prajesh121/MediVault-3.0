@@ -1,0 +1,12 @@
+MEDIVAULT 3.0 — REAL-TIME FIRESTORE MESSAGING
+
+This upgrade changes both patient and doctor message pages to use Firestore onSnapshot listeners.
+Messages now update live without polling or reloading the conversation after every send.
+
+Install: extract this complete ZIP, restore your existing credentials file at credentials/medivault-service-account.json, then run Start-MediVault.ps1.
+
+No Firestore rules deployment is included or required by this UI/backend change. The existing /messages rules must continue to allow reads only for the authorized doctor/patient pair.
+
+If the live listener reports permission-denied, do not loosen rules. Verify the appointment relationship, doctor verification status, and Firestore message document fields (conversationId, doctorId, patientId).
+
+Validation performed: JavaScript syntax parsing, required onSnapshot/query filters in both pages, ZIP integrity. Live Firebase behavior must still be tested in your project.

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Medication Safety Review | MediVault 3.0</title><link rel="stylesheet" href="./css/medivault2.css"><style>
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feature-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;text-decoration:none;color:#172033;box-shadow:0 8px 24px #0f172a08;transition:.18s}
+.feature-card:hover{transform:translateY(-3px);border-color:#93c5fd;box-shadow:0 12px 28px #2563eb15}
+.feature-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#eaf1ff;color:#2563eb;font-size:22px;margin-bottom:12px}
+.feature-card h3{margin:0 0 6px;font-size:17px}.feature-card p{color:#64748b;font-size:13px;margin:0;line-height:1.55}
+textarea,input,select{font:inherit}.action{display:inline-block;background:#2563eb;color:white;border:0;border-radius:9px;padding:11px 16px;text-decoration:none;cursor:pointer;font-weight:650}.action.secondary{background:#eaf1ff;color:#1d4ed8}
+.result{white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;min-height:60px;margin-top:14px}
+.note{font-size:12px;color:#64748b;line-height:1.5}.field{margin:12px 0}.field label{display:block;font-weight:650;font-size:13px}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin-top:6px}
+</style>  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body data-role="patient">
+<header class="top"><a class="brand" href="/">MediVault <small>3.0</small></a><nav id="userNav"><a href="/login.html">Sign in</a></nav></header>
+<main class="wrap"><p><a class="action secondary" href="/patient-dashboard.html">← Back to dashboard</a></p>
+<section class="hero"><div><p class="eyebrow">MEDICATION RECONCILIATION</p><h1>Medication Safety Review</h1><p>Prepare a clear medication list and discussion checklist for your next pharmacist or doctor review.</p></div><span class="hero-chip">MediVault Intelligence</span></section>
+<section class="panel"><h2>Medication list & safety discussion</h2><p class="muted">Keep a structured list of medicines and prepare questions for a pharmacist or doctor. This prototype does not run a validated drug-interaction database.</p>
+<div class="field"><label>Medication names, strengths and schedule<textarea id="medList" rows="6" placeholder="One medicine per line, include strength and how often it is taken if known"></textarea></label></div>
+<div class="field"><label>Known allergies or previous reactions<textarea id="allergies" rows="2"></textarea></label></div>
+<button class="action" id="medBtn">Prepare medication review questions</button><div class="result" id="medResult" aria-live="polite">Your medication review checklist will appear here.</div><p class="note">Do not start, stop or change a medicine based on this tool. Confirm interactions and dosing with a qualified pharmacist or doctor. In an emergency or severe reaction, seek urgent care.</p></section></main><script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc} from './js/firebase.js';
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));
+  if(!snap.exists()){location.replace('/login.html');return;}
+  const role=snap.data().role;
+  const required=document.body.dataset.role;
+  if(required && role!==required){alert('This feature is not available for this account type.');location.replace(role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html');return;}
+  const n=document.getElementById('userNav');
+  if(n)n.innerHTML=`<a href="${role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html'}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a><a href="/gis.html">GeoHealth GIS</a>`;
+ }catch(e){console.error(e);location.replace('/login.html');}
+});
+</script><script type="module">document.getElementById('medBtn').addEventListener('click',async()=>{const meds=document.getElementById('medList').value.trim(),all=document.getElementById('allergies').value.trim(),out=document.getElementById('medResult');if(!meds){out.textContent='Enter at least one medicine.';return;}out.textContent='Preparing review checklist…';try{const r=await fetch('http://127.0.0.1:8000/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'patient',question:'Create questions for a pharmacist/doctor to review this medication list and allergy history. Do not claim to verify drug interactions, do not infer doses, and never advise starting/stopping/changing medicines. Flag missing details that the clinician should verify. Medicines:\\n'+meds+'\\nAllergies/reactions:\\n'+all})});const d=await r.json();if(!r.ok)throw Error(d.detail||'AI service unavailable');out.textContent=d.answer||d.response||JSON.stringify(d,null,2);}catch(e){out.textContent='Could not prepare checklist: '+e.message;}});</script></body></html>

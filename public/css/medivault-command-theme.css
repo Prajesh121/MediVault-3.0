@@ -1,0 +1,80 @@
+/* MediVault Command theme — shared visual system. No application logic is changed. */
+:root{
+ --mv-bg:#f3f7f6;--mv-surface:#ffffff;--mv-surface-2:#f7faf9;--mv-ink:#142d32;--mv-muted:#647c7d;
+ --mv-line:#dce8e5;--mv-primary:#087f78;--mv-primary-2:#05665f;--mv-primary-soft:#e3f4f0;
+ --mv-sidebar:#102d32;--mv-sidebar-2:#173a3e;--mv-sidebar-text:#d6e8e4;--mv-sidebar-muted:#8eaaa5;
+ --mv-accent:#c2f06b;--mv-danger:#c64b52;--mv-radius:18px;--mv-shadow:0 12px 34px rgba(18,48,49,.07);
+ --mv-sidebar-width:268px;
+}
+html{scroll-behavior:smooth;background:var(--mv-bg)}
+body{background:var(--mv-bg)!important;color:var(--mv-ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+*,*::before,*::after{box-sizing:border-box}
+a{transition:color .16s ease,background .16s ease,border-color .16s ease}
+button,input,select,textarea{font:inherit;transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(8,127,120,.25)!important;outline-offset:2px}
+/* One shared, stable sidebar geometry for every patient and doctor screen. */
+body:has(aside.sidebar){min-height:100vh}
+aside.sidebar,.sidebar{
+ position:fixed!important;inset:0 auto 0 0!important;width:var(--mv-sidebar-width)!important;min-width:var(--mv-sidebar-width)!important;max-width:var(--mv-sidebar-width)!important;height:100dvh!important;min-height:100dvh!important;
+ display:flex!important;flex-direction:column!important;gap:0!important;padding:25px 16px 18px!important;margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+ background:linear-gradient(180deg,var(--mv-sidebar) 0%,#0c252b 100%)!important;color:var(--mv-sidebar-text)!important;border:0!important;border-right:1px solid rgba(255,255,255,.08)!important;
+ box-shadow:8px 0 28px rgba(12,37,43,.08)!important;z-index:100!important;scrollbar-width:thin;scrollbar-color:#42666a transparent;
+}
+aside.sidebar .brand,aside.sidebar .sidebar-brand{
+ display:flex!important;align-items:center!important;gap:3px!important;margin:0 0 28px 8px!important;padding:5px 8px!important;color:#fff!important;font-size:25px!important;font-weight:850!important;letter-spacing:-1.2px!important;line-height:1.2!important;text-decoration:none!important;
+}
+aside.sidebar .brand::before,aside.sidebar .sidebar-brand::before{content:"✚";display:grid;place-items:center;width:34px;height:34px;margin-right:8px;border-radius:11px;background:var(--mv-accent);color:#183b36;font-size:19px;letter-spacing:0}
+aside.sidebar .brand span,aside.sidebar .sidebar-brand span{color:var(--mv-accent)!important}
+aside.sidebar .user-card,aside.sidebar .mini-profile{margin:0 2px 20px!important;padding:12px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;background:rgba(255,255,255,.055)!important;color:#fff!important}
+aside.sidebar .nav-label{margin:8px 10px 10px!important;padding:0!important;color:var(--mv-sidebar-muted)!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.45px!important;line-height:1.5!important;text-transform:uppercase!important}
+aside.sidebar nav.mv-unified-nav{display:flex!important;flex-direction:column!important;gap:5px!important;width:100%!important;margin:0!important;padding:0!important;min-width:0!important}
+aside.sidebar nav.mv-unified-nav a,aside.sidebar>a.nav-link{
+ display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:43px!important;margin:0!important;padding:10px 12px!important;border:1px solid transparent!important;border-radius:11px!important;
+ background:transparent!important;color:#c5d9d5!important;font-size:13px!important;font-weight:590!important;line-height:1.35!important;text-decoration:none!important;white-space:normal!important;overflow-wrap:anywhere!important;box-shadow:none!important;
+}
+aside.sidebar nav.mv-unified-nav a:hover,aside.sidebar>a.nav-link:hover{background:rgba(255,255,255,.075)!important;color:#fff!important}
+aside.sidebar nav.mv-unified-nav a.active,aside.sidebar nav.mv-unified-nav a[aria-current="page"],aside.sidebar>a.nav-link.active{background:rgba(194,240,107,.13)!important;border-color:rgba(194,240,107,.18)!important;color:var(--mv-accent)!important;font-weight:750!important}
+aside.sidebar nav.mv-unified-nav a::before{content:"";flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:#668b84;opacity:.85}
+aside.sidebar nav.mv-unified-nav a.active::before{background:var(--mv-accent);box-shadow:0 0 0 4px rgba(194,240,107,.12)}
+aside.sidebar .nav-icon{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 22px!important;width:22px!important;height:22px!important;border-radius:7px!important;background:rgba(255,255,255,.075)!important;color:inherit!important;font-size:13px!important;text-align:center!important}
+aside.sidebar .mv-sidebar-logout,aside.sidebar .logout,aside.sidebar .logout-link{margin-top:auto!important;padding-top:16px!important}
+aside.sidebar .mv-sidebar-logout,aside.sidebar button.logout,aside.sidebar .logout-link a{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:43px!important;padding:10px 14px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:11px!important;background:rgba(255,255,255,.06)!important;color:#e8f2ef!important;font-weight:700!important;text-decoration:none!important}
+aside.sidebar .mv-sidebar-logout:hover,aside.sidebar button.logout:hover,aside.sidebar .logout-link a:hover{background:rgba(255,255,255,.13)!important}
+aside.sidebar .workspace-card{margin-top:18px!important;background:rgba(255,255,255,.055)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:13px!important;color:#d9e9e5!important}
+aside.sidebar .workspace-title{color:#8eaaa5!important}
+/* Main canvas: remove the historical 250/252/266px offsets that caused drift. */
+body:has(aside.sidebar) .main,body:has(aside.sidebar) .main-area,body:has(aside.sidebar) .workspace,body:has(aside.sidebar) main.page,body:has(aside.sidebar) body>main{
+ margin-left:var(--mv-sidebar-width)!important;width:calc(100% - var(--mv-sidebar-width))!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;
+}
+body:has(aside.sidebar) .layout{display:block!important;min-height:100vh!important}
+body:has(aside.sidebar) .main{padding-left:clamp(22px,3vw,48px)!important;padding-right:clamp(22px,3vw,48px)!important}
+body:has(aside.sidebar) .main-area>header,body:has(aside.sidebar) .main>.topbar{background:rgba(255,255,255,.88)!important;border-bottom:1px solid var(--mv-line)!important;backdrop-filter:blur(14px)!important}
+body:has(aside.sidebar) .content,body:has(aside.sidebar) .main-area>main{max-width:1600px!important;margin-left:auto!important;margin-right:auto!important}
+/* Shared surfaces and controls. */
+body:has(aside.sidebar) .card,body:has(aside.sidebar) .panel,body:has(aside.sidebar) .stat-card,body:has(aside.sidebar) .feature-card,body:has(aside.sidebar) .chat-card,body:has(aside.sidebar) .chat-container,body:has(aside.sidebar) .assistant-card,body:has(aside.sidebar) .welcome,body:has(aside.sidebar) .profile-header,body:has(aside.sidebar) .section-card{
+ border:1px solid var(--mv-line)!important;border-radius:var(--mv-radius)!important;box-shadow:var(--mv-shadow)!important;
+}
+body:has(aside.sidebar) input,body:has(aside.sidebar) select,body:has(aside.sidebar) textarea{border:1px solid #d5e3df!important;border-radius:11px!important;background:#fff!important;color:var(--mv-ink)!important;min-height:43px}
+body:has(aside.sidebar) button.primary,body:has(aside.sidebar) button[type=submit],body:has(aside.sidebar) .button-primary,body:has(aside.sidebar) .primary,body:has(aside.sidebar) .send-btn{border-radius:11px!important;background:var(--mv-primary)!important;border-color:var(--mv-primary)!important;color:#fff!important;box-shadow:0 6px 15px rgba(8,127,120,.16)!important}
+body:has(aside.sidebar) button.primary:hover,body:has(aside.sidebar) button[type=submit]:hover,body:has(aside.sidebar) .button-primary:hover{background:var(--mv-primary-2)!important}
+body:has(aside.sidebar) h1,body:has(aside.sidebar) h2,body:has(aside.sidebar) h3{color:var(--mv-ink)}
+body:has(aside.sidebar) .eyebrow,body:has(aside.sidebar) .nav-label{letter-spacing:1.2px}
+body:has(aside.sidebar) table{border-collapse:separate;border-spacing:0;border-radius:13px;overflow:hidden}body:has(aside.sidebar) th{background:#eaf3f0!important;color:#456563!important}body:has(aside.sidebar) td,body:has(aside.sidebar) th{border-bottom:1px solid var(--mv-line)}
+/* Non-sidebar pages: landing, auth and admin receive the same visual identity. */
+body:not(:has(aside.sidebar)){--primary:var(--mv-primary);--primary-dark:var(--mv-primary-2);--blue:var(--mv-primary);--ink:var(--mv-ink);--muted:var(--mv-muted);--bg:var(--mv-bg);--background:var(--mv-bg);--border:var(--mv-line)}
+body:not(:has(aside.sidebar)) .navbar,body:not(:has(aside.sidebar))>header{background:rgba(255,255,255,.94)!important;border-color:var(--mv-line)!important}
+body:not(:has(aside.sidebar)) .hero,body:not(:has(aside.sidebar)) .login-card,body:not(:has(aside.sidebar)) .register-container,body:not(:has(aside.sidebar)) .auth-card,body:not(:has(aside.sidebar)) .section{border-radius:22px!important}
+body:not(:has(aside.sidebar)) button.primary,body:not(:has(aside.sidebar)) button[type=submit],body:not(:has(aside.sidebar)) .button-primary,body:not(:has(aside.sidebar)) .nav-register{background:var(--mv-primary)!important;border-color:var(--mv-primary)!important;color:#fff!important}
+/* Responsive: compact top rail on narrow screens; never overlap the workspace. */
+@media(max-width:900px){:root{--mv-sidebar-width:238px}aside.sidebar,.sidebar{padding:18px 12px 14px!important}aside.sidebar nav.mv-unified-nav a{min-height:40px!important;padding:9px 10px!important;font-size:12px!important}}
+@media(max-width:680px){
+ aside.sidebar,.sidebar{position:sticky!important;top:0!important;left:auto!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:48vh!important;padding:10px 12px!important;border-right:0!important;border-bottom:1px solid rgba(255,255,255,.1)!important;box-shadow:0 5px 18px rgba(12,37,43,.12)!important}
+ aside.sidebar .brand,aside.sidebar .sidebar-brand{margin:0 0 8px 3px!important;font-size:19px!important}aside.sidebar .brand::before,aside.sidebar .sidebar-brand::before{width:27px;height:27px;font-size:15px}
+ aside.sidebar .nav-label{margin:2px 5px 6px!important}aside.sidebar nav.mv-unified-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;max-height:26vh!important;overflow-y:auto!important}
+ aside.sidebar nav.mv-unified-nav a{min-height:36px!important;padding:7px 8px!important;font-size:11px!important;gap:7px!important}
+ aside.sidebar .mv-sidebar-logout,aside.sidebar button.logout,aside.sidebar .logout-link{margin-top:8px!important;padding-top:0!important}
+ body:has(aside.sidebar) .main,body:has(aside.sidebar) .main-area,body:has(aside.sidebar) .workspace,body:has(aside.sidebar) main.page,body:has(aside.sidebar) body>main{margin-left:0!important;width:100%!important;max-width:100%!important}
+ body:has(aside.sidebar) .main{padding:18px 14px!important}
+ body:has(aside.sidebar) .content,body:has(aside.sidebar) .main-area>main{padding:18px 14px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

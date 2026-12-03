@@ -1,0 +1,64 @@
+MEDIVAULT 3.0 — COMMAND THEME REDESIGN
+====================================
+
+WHAT CHANGED
+------------
+- Replaced the previous blue/white visual treatment with a deep teal / emerald / soft-lime design system.
+- Added one shared navigation controller for patient and doctor pages. The same links appear in the same order on every page for that role; the current page is highlighted automatically.
+- Standardized sidebar width to 268px on desktop and unified main-content offsets to remove the historical 250/252/266px drift.
+- Added a responsive compact navigation rail for small screens.
+- Standardized cards, forms, tables, buttons, typography, focus states and page backgrounds.
+- Kept the existing HTML page content, Firebase modules, API endpoints, authentication flow, AI endpoints, RAG files, Firestore rules, and server code unchanged.
+- Added the shared stylesheet and navigation script to all 30 HTML pages.
+- The shared navigation reuses existing anchor elements where possible so existing event listeners remain attached. Existing logout controls are left in place.
+
+INSTALLATION
+------------
+1. Stop all running MediVault Node and Python terminal windows with Ctrl+C.
+2. Keep a backup of the previous working folder.
+3. Extract this ZIP.
+4. Copy your private Firebase service-account JSON into:
+   MediVault_3_0\credentials\medivault-service-account.json
+   Do NOT upload this file to GitHub or share it.
+5. Open PowerShell in the extracted MediVault_3_0 folder.
+6. Run:
+   Set-ExecutionPolicy -Scope Process Bypass -Force
+   .\Start-MediVault.ps1
+7. If PowerShell asks whether to run the script, choose R (Run once).
+8. Keep the opened terminal windows running.
+
+PREREQUISITES
+-------------
+- Node.js and npm installed and available in PATH.
+- Python installed and available in PATH.
+- Ollama installed and available in PATH.
+- The model downloaded once:
+  ollama pull llama3.2:3b
+- Internet access may be needed on first launch to install packages and load the sentence-transformer model.
+- The service-account JSON must belong to Firebase project medivault-bff40.
+
+URLS
+----
+Frontend:  http://localhost:5050
+AI docs:   http://127.0.0.1:8000/docs
+Ollama:    http://localhost:11434
+
+VERIFY
+------
+In PowerShell:
+  Invoke-RestMethod http://localhost:5050/api/health
+  Invoke-RestMethod http://127.0.0.1:8000/health
+  ollama list
+
+Then test:
+- Patient login, dashboard, medical records, appointments, messaging and AI assistant.
+- Doctor login, dashboard, patient list, records, prescriptions, messaging, AI assistant and Consultation Copilot.
+- Admin login, pending doctor verification and admin actions.
+- People Directory and role-appropriate navigation.
+- Sidebar at desktop and narrow/mobile widths.
+
+IMPORTANT LIMITATIONS
+---------------------
+No responsible developer can guarantee "zero bugs" without running the application in the target browser, operating system, and live Firebase project. This package has been checked for archive integrity, JavaScript syntax, HTML structure, internal navigation targets and preservation of key backend files. It has NOT been live-tested against your Firebase project or every browser interaction. Keep the previous working project until you finish the tests above.
+
+No Firestore rules deployment is required for this visual/navigation redesign.

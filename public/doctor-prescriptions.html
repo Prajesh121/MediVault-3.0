@@ -1,0 +1,909 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prescriptions | MediVault</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #2864e8;
+      --ink: #192e50;
+      --muted: #788ba9;
+      --bg: #f4f7fc;
+      --border: #dfe8f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 252px;
+      padding: 27px 18px 20px;
+      background: white;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    .brand {
+      display: block;
+      margin: 0 0 30px 10px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1.3px;
+    }
+
+    .brand span { color: var(--blue); }
+
+    .mini-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 12px;
+      margin-bottom: 25px;
+      background: #f6f8fd;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--blue);
+      color: white;
+      font-weight: 800;
+    }
+
+    .mini-profile strong, .mini-profile small { display: block; }
+    .mini-profile strong { font-size: 13px; }
+    .mini-profile small {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-label {
+      margin: 0 10px 10px;
+      color: #96a5bd;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      font-weight: 800;
+    }
+
+    .nav { display: grid; gap: 5px; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 11px;
+      color: #5e7291;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav a:hover, .nav a.active {
+      background: #eaf1ff;
+      color: var(--blue);
+    }
+
+    .nav-icon { width: 21px; text-align: center; font-size: 17px; }
+
+    .logout {
+      position: absolute;
+      bottom: 20px;
+      left: 18px;
+      width: calc(100% - 36px);
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: white;
+      color: #607493;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main {
+      margin-left: 252px;
+      padding: 32px clamp(18px, 3vw, 45px);
+      max-width: 1600px;
+    }
+
+    .eyebrow {
+      color: #7184a5;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 9px 0 8px;
+      font-size: clamp(25px, 3vw, 33px);
+      letter-spacing: -1.2px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .page-header { margin-bottom: 25px; }
+
+    .banner {
+      padding: 23px 25px;
+      margin-bottom: 22px;
+      border: 1px solid #d8e6ff;
+      border-radius: 17px;
+      background: linear-gradient(115deg, #e8f0ff, #f3f7ff 70%, #e4f8f5);
+    }
+
+    .banner h2 { margin: 0 0 8px; font-size: 18px; }
+    .banner p {
+      margin: 0;
+      color: #637b9f;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat, .panel {
+      min-width: 0;
+      padding: 22px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      box-shadow: 0 7px 24px rgba(30,65,120,.035);
+    }
+
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-number { margin-top: 13px; font-size: 28px; font-weight: 800; }
+    .stat-help { margin-top: 6px; color: #8b9ab0; font-size: 11px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel { margin-bottom: 22px; }
+    .panel h2 { margin: 0 0 8px; font-size: 18px; }
+
+    .help {
+      margin: 0 0 19px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .field { margin-bottom: 15px; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #617592;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid #d4dfef;
+      border-radius: 10px;
+      outline: none;
+      background: #fbfcff;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px #2864e817;
+    }
+
+    textarea { resize: vertical; min-height: 85px; }
+
+    button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+
+    .primary, .secondary, .danger {
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .primary {
+      border: 1px solid var(--blue);
+      background: var(--blue);
+      color: white;
+    }
+
+    .secondary {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--blue);
+    }
+
+    .danger {
+      border: 1px solid #f1d0d2;
+      background: #fff5f5;
+      color: #b63842;
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      margin: 14px 0;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .message.show { display: block; }
+    .message.error { background: #fff0f0; color: #a3333b; }
+    .message.success { background: #edfaf3; color: #18794e; }
+    .message.info { background: #f0f5ff; color: #315da9; }
+
+    .notice {
+      padding: 13px 15px;
+      margin-top: 17px;
+      border-radius: 10px;
+      background: #f3f7ff;
+      color: #5d7193;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 17px 0;
+    }
+
+    .filter {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: white;
+      color: #607493;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .filter.active {
+      border-color: #c8d8ff;
+      background: #eaf1ff;
+      color: var(--blue);
+    }
+
+    .prescription-list { display: grid; gap: 13px; }
+
+    .prescription-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: #fbfcff;
+      min-width: 0;
+    }
+
+    .prescription-card h3 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .meta {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .prescription-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+    }
+
+    .empty {
+      padding: 25px 14px;
+      border: 1px dashed #cfdbed;
+      border-radius: 13px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .hidden { display: none !important; }
+
+    .footer {
+      padding: 22px 8px;
+      color: #9aa7ba;
+      font-size: 10px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    @media(max-width:1100px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width:750px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        padding: 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand { margin-bottom: 18px; }
+      .mini-profile { margin-bottom: 15px; }
+      .nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-label { margin-top: 12px; }
+      .logout { position: static; width: 100%; margin-top: 15px; }
+      .main { margin-left: 0; padding: 22px 14px; }
+      .stats { grid-template-columns: 1fr; gap: 10px; }
+      .stat, .panel { padding: 17px; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/doctor-dashboard.html">Medi<span>Vault</span></a>
+
+    <div class="mini-profile">
+      <div class="avatar" id="avatarLetter">D</div>
+      <div>
+        <strong id="sidebarName">Loading profile...</strong>
+        <small>Doctor account</small>
+      </div>
+    </div>
+
+    <p class="nav-label">DOCTOR WORKSPACE</p>
+
+    <nav class="nav" aria-label="Doctor navigation">
+      <a href="/doctor-dashboard.html"><span class="nav-icon">⌂</span> Dashboard</a>
+      <a href="/doctor-records.html"><span class="nav-icon">▣</span> Medical Records</a>
+      <a href="/doctor-patients.html"><span class="nav-icon">♙</span> My Patients</a>
+      <a href="/doctor-appointments.html"><span class="nav-icon">▦</span> Appointments</a>
+      <a class="active" href="/doctor-prescriptions.html"><span class="nav-icon">✚</span> Prescriptions</a>
+      <a href="/doctor-messages.html"><span class="nav-icon">✉</span> Messages</a>
+      <a href="/doctor-assistant.html"><span class="nav-icon">✧</span> AI Health Assistant</a>
+      <a href="/doctor-profile.html"><span class="nav-icon">◉</span> Profile</a>
+    
+<a href="/doctor-copilot.html">Consultation Copilot</a>
+
+
+<a href="/doctor-recovery-tracker.html"><span class="nav-icon">♥</span> Patient Recovery Tracker</a>
+</nav>
+
+    <button class="logout" id="logoutButton" type="button">↪ &nbsp; Log out</button>
+  </aside>
+
+  <main class="main">
+    <header class="page-header">
+      <div class="eyebrow">Doctor workspace</div>
+      <h1>Prescriptions</h1>
+      <p class="subtitle">Create and review prescription records for patients you are authorised to treat.</p>
+    </header>
+
+    <section class="banner">
+      <h2>Patient medication records</h2>
+      <p>Record medication instructions carefully and verify the patient's identity before saving. This page stores the prescription information you enter; it does not validate drug interactions or determine appropriate dosages.</p>
+    </section>
+
+    <section class="stats">
+      <article class="stat">
+        <div class="stat-label">Total prescriptions</div>
+        <div class="stat-number" id="totalCount">—</div>
+        <div class="stat-help">Records created by this doctor</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">Patients represented</div>
+        <div class="stat-number" id="patientCount">—</div>
+        <div class="stat-help">Distinct patient IDs in the loaded records</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">Latest prescription</div>
+        <div class="stat-number" id="latestDate" style="font-size:17px">—</div>
+        <div class="stat-help">Most recent saved prescription date</div>
+      </article>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <h2 id="formTitle">Create prescription</h2>
+        <p class="help">Enter the UID of a patient with active authorisation for your doctor account.</p>
+
+        <form id="prescriptionForm">
+          <div class="field">
+            <label for="patientId">Patient UID *</label>
+            <input id="patientId" required autocomplete="off" spellcheck="false" placeholder="Enter patient's Firebase UID">
+          </div>
+
+          <div class="field">
+            <label for="medication">Medication name *</label>
+            <input id="medication" required maxlength="200" placeholder="Enter prescribed medication">
+          </div>
+
+          <div class="field">
+            <label for="dosage">Dosage and instructions *</label>
+            <textarea id="dosage" required maxlength="2000" placeholder="Enter the clinician-determined dosage and instructions"></textarea>
+          </div>
+
+          <div class="field">
+            <label for="frequency">Frequency *</label>
+            <input id="frequency" required maxlength="200" placeholder="Enter prescribed frequency">
+          </div>
+
+          <div class="field">
+            <label for="duration">Duration *</label>
+            <input id="duration" required maxlength="200" placeholder="Enter prescribed duration">
+          </div>
+
+          <div class="field">
+            <label for="prescriptionDate">Prescription date *</label>
+            <input id="prescriptionDate" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="instructions">Additional instructions</label>
+            <textarea id="instructions" maxlength="3000" placeholder="Optional instructions, precautions, or follow-up information"></textarea>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:9px">
+            <button class="primary" id="saveButton" type="submit">Save prescription</button>
+            <button class="secondary hidden" id="cancelEditButton" type="button">Cancel edit</button>
+          </div>
+        </form>
+
+        <div id="formMessage" class="message" role="status" aria-live="polite"></div>
+
+        <div class="notice">
+          🔒 Only verified doctors with active patient authorisation should create or manage prescription records.
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Saved prescriptions</h2>
+        <p class="help">View the prescriptions created through this page.</p>
+
+        <div class="filters">
+          <button type="button" class="filter active" data-filter="All">All</button>
+          <button type="button" class="filter" data-filter="Recent">Recent</button>
+        </div>
+
+        <div id="listMessage" class="message" role="status" aria-live="polite"></div>
+
+        <div id="prescriptionList" class="prescription-list">
+          <div class="empty">Loading prescriptions...</div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      © <span id="year"></span> MediVault · Healthcare, organised.<br>
+      Protect patient information and follow your clinical protocols.
+    </footer>
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      doc,
+      getDoc,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      where,
+      updateDoc,
+      serverTimestamp,
+      signOut
+    } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const $ = id => document.getElementById(id);
+
+    let doctorUid = null;
+    let doctorVerified = false;
+    let prescriptions = [];
+    let editingId = null;
+    let activeFilter = "All";
+    let busy = false;
+
+    $("year").textContent = new Date().getFullYear();
+    $("prescriptionDate").value = new Date().toLocaleDateString("en-CA");
+
+    function showMessage(id, text, type = "error") {
+      $(id).textContent = text;
+      $(id).className = `message show ${type}`;
+    }
+
+    function clearMessage(id) {
+      $(id).textContent = "";
+      $(id).className = "message";
+    }
+
+    function makeElement(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function resetForm() {
+      $("prescriptionForm").reset();
+      $("prescriptionDate").value = new Date().toLocaleDateString("en-CA");
+      editingId = null;
+      $("formTitle").textContent = "Create prescription";
+      $("saveButton").textContent = "Save prescription";
+      $("cancelEditButton").classList.add("hidden");
+      clearMessage("formMessage");
+    }
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      try {
+        const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+
+        if (!profileSnapshot.exists()) {
+          await signOut(auth);
+          window.location.replace("/login.html");
+          return;
+        }
+
+        const profile = profileSnapshot.data();
+
+        if (profile.role !== "doctor") {
+          window.location.replace("/patient-dashboard.html");
+          return;
+        }
+
+        doctorUid = user.uid;
+        doctorVerified = profile.verificationStatus === "verified";
+
+        const name = profile.fullName || user.displayName || "Doctor";
+        $("sidebarName").textContent = name;
+        $("avatarLetter").textContent = name.trim().charAt(0).toUpperCase() || "D";
+
+        if (!doctorVerified) {
+          $("saveButton").disabled = true;
+          showMessage("formMessage", "Your doctor account must be verified before you can manage prescriptions.");
+          $("prescriptionList").replaceChildren(
+            makeElement("div", "empty", "Prescription management is unavailable until your account is verified.")
+          );
+          return;
+        }
+
+        await loadPrescriptions();
+      } catch (error) {
+        console.error("Doctor profile error:", error);
+        showMessage("listMessage", "Unable to load your doctor profile.");
+      }
+    });
+
+    async function hasPatientAccess(patientId) {
+      const accessSnapshot = await getDoc(
+        doc(db, "doctorPatientAccess", `${doctorUid}_${patientId}`)
+      );
+
+      if (!accessSnapshot.exists()) return false;
+
+      const access = accessSnapshot.data();
+
+      if (
+        access.doctorId !== doctorUid ||
+        access.patientId !== patientId ||
+        access.active !== true
+      ) return false;
+
+      const patientSnapshot = await getDoc(doc(db, "users", patientId));
+
+      return patientSnapshot.exists()
+        && patientSnapshot.data().role === "patient";
+    }
+
+    async function loadPrescriptions() {
+      if (!doctorUid || !doctorVerified || busy) return;
+
+      clearMessage("listMessage");
+      $("prescriptionList").replaceChildren(
+        makeElement("div", "empty", "Loading prescriptions...")
+      );
+
+      try {
+        const prescriptionQuery = query(
+          collection(db, "prescriptions"),
+          where("doctorId", "==", doctorUid)
+        );
+
+        const snapshot = await getDocs(prescriptionQuery);
+
+        prescriptions = snapshot.docs.map(item => ({
+          id: item.id,
+          ...item.data()
+        }));
+
+        prescriptions.sort((a, b) =>
+          String(b.prescriptionDate || "").localeCompare(
+            String(a.prescriptionDate || "")
+          )
+        );
+
+        updateStats();
+        renderPrescriptions();
+      } catch (error) {
+        console.error("Prescription loading error:", error);
+
+        $("prescriptionList").replaceChildren(
+          makeElement(
+            "div",
+            "empty",
+            "Unable to load prescriptions. The prescriptions collection and matching Firestore security rules may not be configured yet."
+          )
+        );
+
+        if (error.code === "permission-denied") {
+          showMessage(
+            "listMessage",
+            "Firestore denied access. The prescriptions rules must permit this verified doctor to read their own prescription documents."
+          );
+        } else {
+          showMessage("listMessage", "Could not load prescriptions. Check the browser console.");
+        }
+      }
+    }
+
+    function updateStats() {
+      $("totalCount").textContent = prescriptions.length;
+
+      $("patientCount").textContent = new Set(
+        prescriptions.map(item => item.patientId).filter(Boolean)
+      ).size;
+
+      $("latestDate").textContent =
+        prescriptions.length && prescriptions[0].prescriptionDate
+          ? prescriptions[0].prescriptionDate
+          : "—";
+    }
+
+    function renderPrescriptions() {
+      let visible = prescriptions;
+
+      if (activeFilter === "Recent") {
+        visible = prescriptions.slice(0, 5);
+      }
+
+      $("prescriptionList").replaceChildren();
+
+      if (!visible.length) {
+        $("prescriptionList").append(
+          makeElement("div", "empty", "No prescriptions found yet.")
+        );
+        return;
+      }
+
+      for (const item of visible) {
+        $("prescriptionList").append(createPrescriptionCard(item));
+      }
+    }
+
+    function createPrescriptionCard(item) {
+      const card = makeElement("article", "prescription-card");
+
+      card.append(
+        makeElement("h3", "", item.medication || "Prescription"),
+        makeElement("div", "meta", `Patient UID: ${item.patientId || "Unknown"}`),
+        makeElement("div", "meta", `Date: ${item.prescriptionDate || "Not set"}`),
+        makeElement("div", "meta", `Dosage: ${item.dosage || "Not provided"}`),
+        makeElement("div", "meta", `Frequency: ${item.frequency || "Not provided"}`),
+        makeElement("div", "meta", `Duration: ${item.duration || "Not provided"}`)
+      );
+
+      if (item.instructions) {
+        card.append(makeElement("div", "meta", `Additional instructions: ${item.instructions}`));
+      }
+
+      const actions = makeElement("div", "prescription-actions");
+
+      const editButton = makeElement("button", "secondary", "Edit");
+      editButton.type = "button";
+      editButton.addEventListener("click", () => beginEdit(item));
+      actions.append(editButton);
+
+      card.append(actions);
+      return card;
+    }
+
+    $("prescriptionForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      if (busy) return;
+
+      if (!doctorUid || !doctorVerified) {
+        showMessage("formMessage", "A verified doctor account is required.");
+        return;
+      }
+
+      const patientId = $("patientId").value.trim();
+
+      const data = {
+        doctorId: doctorUid,
+        patientId,
+        medication: $("medication").value.trim(),
+        dosage: $("dosage").value.trim(),
+        frequency: $("frequency").value.trim(),
+        duration: $("duration").value.trim(),
+        prescriptionDate: $("prescriptionDate").value,
+        instructions: $("instructions").value.trim()
+      };
+
+      if (
+        !data.patientId ||
+        !data.medication ||
+        !data.dosage ||
+        !data.frequency ||
+        !data.duration ||
+        !data.prescriptionDate
+      ) {
+        showMessage("formMessage", "Please complete all required fields.");
+        return;
+      }
+
+      busy = true;
+      $("saveButton").disabled = true;
+      clearMessage("formMessage");
+
+      try {
+        if (!(await hasPatientAccess(patientId))) {
+          throw new Error("No active authorisation was found for this patient.");
+        }
+
+        if (editingId) {
+          const existing = prescriptions.find(item => item.id === editingId);
+
+          if (!existing || existing.doctorId !== doctorUid) {
+            throw new Error("You cannot edit this prescription.");
+          }
+
+          await updateDoc(doc(db, "prescriptions", editingId), {
+            ...data,
+            updatedAt: serverTimestamp()
+          });
+        } else {
+          await addDoc(collection(db, "prescriptions"), {
+            ...data,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        }
+
+        resetForm();
+        showMessage(
+          "formMessage",
+          editingId ? "Prescription updated." : "Prescription saved successfully.",
+          "success"
+        );
+
+        await loadPrescriptions();
+      } catch (error) {
+        console.error("Prescription save error:", error);
+
+        if (error.code === "permission-denied") {
+          showMessage(
+            "formMessage",
+            "Firestore denied this operation. Configure secure prescription rules before saving."
+          );
+        } else {
+          showMessage("formMessage", error.message || "Unable to save prescription.");
+        }
+      } finally {
+        busy = false;
+        $("saveButton").disabled = false;
+      }
+    });
+
+    function beginEdit(item) {
+      if (!doctorVerified || item.doctorId !== doctorUid) return;
+
+      editingId = item.id;
+      $("patientId").value = item.patientId || "";
+      $("medication").value = item.medication || "";
+      $("dosage").value = item.dosage || "";
+      $("frequency").value = item.frequency || "";
+      $("duration").value = item.duration || "";
+      $("prescriptionDate").value = item.prescriptionDate || "";
+      $("instructions").value = item.instructions || "";
+
+      $("formTitle").textContent = "Edit prescription";
+      $("saveButton").textContent = "Save changes";
+      $("cancelEditButton").classList.remove("hidden");
+
+      clearMessage("formMessage");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("cancelEditButton").addEventListener("click", resetForm);
+
+    document.querySelectorAll("[data-filter]").forEach(button => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+
+        document.querySelectorAll("[data-filter]").forEach(item => {
+          item.classList.toggle("active", item === button);
+        });
+
+        renderPrescriptions();
+      });
+    });
+
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.replace("/login.html");
+      } catch (error) {
+        console.error(error);
+        alert("Unable to log out. Please try again.");
+      }
+    });
+  </script>
+
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>

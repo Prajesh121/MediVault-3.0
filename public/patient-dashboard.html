@@ -1,0 +1,1037 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Patient Dashboard | MediVault</title>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --bg: #f5f7fb;
+      --white: #fff;
+      --border: #e5e7eb;
+      --shadow: 0 5px 18px rgba(30, 50, 80, 0.025);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    a { text-decoration: none; color: inherit; }
+    button { font: inherit; }
+
+    /* Sidebar matching the patient messages and appointments pages */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 250px;
+      height: 100vh;
+      padding: 28px 20px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    .brand {
+      display: block;
+      margin: 0 0 34px 8px;
+      color: var(--primary);
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+    }
+
+    .brand span { color: #111827; }
+
+    .nav-label {
+      margin: 0 10px 12px;
+      color: #9ca3af;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav a {
+      display: block;
+      padding: 12px 14px;
+      border-radius: 8px;
+      color: #4b5563;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .nav a:hover {
+      background: #f3f6fc;
+      color: var(--primary);
+    }
+
+    .nav a.active {
+      background: #edf3ff;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .logout-link {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #4b5563;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .logout-link:hover {
+      background: #fff0f0;
+      color: #b91c1c;
+    }
+
+    /* Main dashboard */
+    .main {
+      margin-left: 250px;
+      padding: 32px clamp(20px, 3.2vw, 48px) 40px;
+      max-width: 1800px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 31px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      color: #6b7280;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 9px 0 0;
+      font-size: clamp(25px, 3vw, 33px);
+      letter-spacing: -0.7px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .today {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: white;
+      padding: 9px 12px;
+      color: #64748b;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: #16b981;
+      border-radius: 50%;
+    }
+
+    /* Welcome banner */
+    .welcome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 28px 30px;
+      border-radius: 16px;
+      background: linear-gradient(115deg, #edf3ff, #f8faff 70%, #eaf8f5);
+      border: 1px solid #dbe5f5;
+      margin-bottom: 26px;
+    }
+
+    .welcome h2 {
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      margin: 9px 0;
+    }
+
+    .welcome p {
+      color: #63748e;
+      font-size: 13px;
+      line-height: 1.7;
+      margin: 0;
+      max-width: 560px;
+    }
+
+    .welcome-icon {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 85px;
+      height: 85px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.75);
+      font-size: 42px;
+    }
+
+    /* Section headings */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 29px 0 15px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.3px;
+    }
+
+    .section-heading p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    /* Overview cards */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label {
+      color: #6b7280;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #edf3ff;
+      font-size: 17px;
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 17px;
+      letter-spacing: -0.6px;
+    }
+
+    .stat-foot {
+      font-size: 11px;
+      color: #8792a3;
+      margin-top: 7px;
+      line-height: 1.5;
+    }
+
+    /* Dashboard content panels */
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(270px, 0.8fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .panel {
+      min-width: 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 15px;
+      letter-spacing: -0.2px;
+    }
+
+    .panel-subtitle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      margin-top: 20px;
+      padding: 26px 15px;
+      text-align: center;
+      background: #f8faff;
+      border: 1px dashed #d1dbe9;
+      border-radius: 10px;
+    }
+
+    .empty-icon {
+      font-size: 27px;
+      margin-bottom: 10px;
+    }
+
+    .empty strong {
+      font-size: 13px;
+      display: block;
+    }
+
+    .empty p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+      margin: 7px 0 15px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 12px 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #4b5563;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #f9fafb;
+      color: var(--primary);
+    }
+
+    /* Quick-access cards */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .quick-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 17px;
+      transition: transform 0.15s, border-color 0.15s;
+      min-width: 0;
+    }
+
+    .quick-card:hover {
+      transform: translateY(-2px);
+      border-color: #b9cdf5;
+    }
+
+    .quick-icon {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      background: #edf3ff;
+      border-radius: 10px;
+      font-size: 19px;
+    }
+
+    .quick-card strong {
+      display: block;
+      font-size: 12px;
+    }
+
+    .quick-card small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+    }
+
+    /* Health information notice */
+    .health-note {
+      margin-top: 19px;
+      background: #fffaf0;
+      border: 1px solid #f5e9c9;
+      border-radius: 10px;
+      padding: 15px;
+      color: #806a37;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .health-note strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 30px 10px 5px;
+      color: #9ca3af;
+      font-size: 10px;
+      line-height: 1.7;
+    }
+
+    /* Responsive layouts */
+    @media (max-width: 1150px) {
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 950px) {
+      .sidebar {
+        width: 205px;
+        padding: 24px 14px;
+      }
+
+      .main {
+        margin-left: 205px;
+        padding: 24px;
+      }
+    }
+
+    @media (max-width: 650px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        padding: 20px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        overflow: visible;
+      }
+
+      .brand {
+        margin-bottom: 24px;
+      }
+
+      .nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+
+      .nav a,
+      .logout-link {
+        padding: 10px;
+        font-size: 13px;
+      }
+
+      .main {
+        margin-left: 0;
+        padding: 20px 16px 30px;
+      }
+
+      .topbar {
+        align-items: flex-start;
+      }
+
+      .topbar h1 {
+        font-size: 25px;
+      }
+
+      .today {
+        display: none;
+      }
+
+      .status {
+        font-size: 10px;
+        padding: 8px;
+      }
+
+      .welcome {
+        padding: 22px 19px;
+      }
+
+      .welcome h2 {
+        font-size: 19px;
+      }
+
+      .welcome-icon {
+        width: 57px;
+        height: 57px;
+        font-size: 28px;
+        border-radius: 14px;
+      }
+
+      .stat-card {
+        padding: 16px;
+      }
+
+      .stat-number {
+        font-size: 25px;
+      }
+
+      .panel {
+        padding: 17px;
+      }
+
+      .quick-actions {
+        gap: 10px;
+      }
+
+      .quick-card {
+        padding: 13px;
+        gap: 9px;
+      }
+
+      .quick-icon {
+        width: 34px;
+        height: 34px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .stats {
+        gap: 9px;
+      }
+
+      .stat-card {
+        padding: 12px;
+      }
+
+      .stat-label {
+        font-size: 11px;
+      }
+
+      .quick-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .welcome-icon {
+        display: none;
+      }
+    }
+  
+
+
+
+:root { --mv-sidebar-width: 250px; }
+html, body { min-height: 100%; }
+body { overflow-x: hidden; }
+aside.sidebar {
+  position: fixed !important; top: 0 !important; left: 0 !important; right: auto !important;
+  width: 250px !important; min-width: 250px !important; max-width: 250px !important;
+  height: 100vh !important; min-height: 100vh !important; box-sizing: border-box !important;
+  padding: 28px 18px !important; display: flex !important; flex-direction: column !important;
+  align-items: stretch !important; gap: 0 !important; overflow-y: auto !important; overflow-x: hidden !important;
+  z-index: 100 !important; background: #fff !important; color: #192e50 !important;
+  border-right: 1px solid #dfe8f6 !important;
+}
+aside.sidebar .brand, aside.sidebar .sidebar-brand {
+  display: block !important; flex: 0 0 auto !important; margin: 0 0 34px 8px !important;
+  padding: 0 !important; color: #2864e8 !important; font-family: inherit !important;
+  font-size: 27px !important; line-height: 1.2 !important; font-weight: 850 !important;
+  letter-spacing: -1px !important; text-decoration: none !important;
+}
+aside.sidebar .brand span, aside.sidebar .sidebar-brand span { color: #111827 !important; }
+aside.sidebar .nav-label, aside.sidebar .side-label {
+  display: block !important; flex: 0 0 auto !important; margin: 0 10px 12px !important;
+  padding: 0 !important; color: #788ba9 !important; font-size: 11px !important;
+  line-height: 1.4 !important; font-weight: 800 !important; letter-spacing: 1.2px !important;
+}
+aside.sidebar nav, aside.sidebar .nav, aside.sidebar .sidebar-nav {
+  display: flex !important; flex: 0 0 auto !important; flex-direction: column !important;
+  align-items: stretch !important; gap: 5px !important; width: 100% !important;
+  min-width: 0 !important; overflow: visible !important;
+}
+aside.sidebar nav a, aside.sidebar .nav a, aside.sidebar .nav-link, aside.sidebar .sidebar-nav a {
+  display: flex !important; align-items: center !important; flex: 0 0 auto !important;
+  width: 100% !important; min-height: 44px !important; box-sizing: border-box !important;
+  margin: 0 !important; padding: 12px 14px !important; border: 0 !important;
+  border-radius: 10px !important; background: transparent !important; color: #536b91 !important;
+  font-family: inherit !important; font-size: 14px !important; line-height: 20px !important;
+  font-weight: 600 !important; text-align: left !important; text-decoration: none !important;
+  white-space: nowrap !important; transition: background-color .15s ease, color .15s ease !important;
+}
+aside.sidebar nav a:hover, aside.sidebar nav a.active, aside.sidebar nav a[aria-current="page"],
+aside.sidebar .nav-link:hover, aside.sidebar .nav-link.active,
+aside.sidebar .sidebar-nav a:hover, aside.sidebar .sidebar-nav a.active {
+  background: #edf3ff !important; color: #2864e8 !important; font-weight: 600 !important;
+}
+aside.sidebar .side-note {
+  margin-top: auto !important; background: #f8faff !important;
+  border: 1px solid #dfe8f6 !important; border-radius: 12px !important; color: #788ba9 !important;
+}
+aside.sidebar .side-note strong { color: #192e50 !important; }
+body > .layout { display: block !important; min-height: 100vh !important; }
+body > .layout > main, body > main, main.main, main.page, .main, .main-area, .workspace {
+  margin-left: 250px !important; width: calc(100% - 250px) !important;
+  min-width: 0 !important; box-sizing: border-box !important;
+}
+@media (max-width: 760px) {
+  body > .layout { display: block !important; }
+  aside.sidebar {
+    position: relative !important; inset: auto !important; width: 100% !important;
+    min-width: 0 !important; max-width: none !important; height: auto !important;
+    min-height: 0 !important; padding: 18px 16px !important;
+  }
+  aside.sidebar .brand, aside.sidebar .sidebar-brand { margin: 0 0 16px 4px !important; }
+  aside.sidebar nav, aside.sidebar .nav, aside.sidebar .sidebar-nav {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  aside.sidebar .mv-sidebar-logout { margin: 12px 0 0 !important; }
+  aside.sidebar .side-note { display: none !important; }
+  body > .layout > main, body > main, main.main, main.page, .main, .main-area, .workspace {
+    margin-left: 0 !important; width: 100% !important;
+  }
+}
+
+/* Consistent sidebar logout placement */
+aside.sidebar .mv-sidebar-logout {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  margin: auto 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #dfe8f6 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #536b91 !important;
+  font-family: inherit !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+aside.sidebar .mv-sidebar-logout:hover {
+  background: #edf3ff !important;
+  color: #2864e8 !important;
+}
+aside.sidebar nav { margin-bottom: 16px !important; }
+
+</style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./patient-dashboard.html">Medi<span>Vault</span></a>
+
+    <div class="nav-label">PATIENT MENU</div>
+
+    <nav class="nav" aria-label="Patient navigation">
+      <a class="active" aria-current="page" href="./patient-dashboard.html">Dashboard</a>
+      <a href="./patient-records.html">Medical Records</a>
+      <a href="./patient-appointments.html">Appointments</a>
+      <a href="./gis.html">Nearby Healthcare (GIS)</a>
+      <a href="./health-intelligence.html">AI Health Intelligence</a>
+      <a href="./recovery-tracker.html">Recovery Tracker</a>
+      <a href="./patient-prescriptions.html">Prescriptions</a>
+      <a href="./patient-messages.html">Messages</a>
+      <a href="./patient-assistant.html">AI Assistant</a>
+      <a href="./patient-profile.html">My Profile</a>
+      
+    \n      <a href="./patient-tools.html">Health Toolkit</a></nav>
+    <button class="mv-sidebar-logout" id="logoutButton" type="button">Log out</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="eyebrow">Your personal health workspace</div>
+          <h1>Dashboard</h1>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="today" id="todayDate"></div>
+        <div class="status"><span class="dot"></span> Account workspace</div>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <div>
+        <div class="eyebrow">WELCOME TO MEDIVAULT</div>
+        <h2>Hello, <span id="welcomeName">there</span> 👋</h2>
+        <p>
+          Keep your health information organised, prepare for appointments,
+          and find your healthcare information in one place.
+        </p>
+      </div>
+      <div class="welcome-icon" aria-hidden="true">🩺</div>
+    </section>
+
+    <section aria-labelledby="overviewTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="overviewTitle">Your health overview</h2>
+          <p>A quick look at your healthcare workspace.</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Medical records</span>
+            <span class="stat-icon">📋</span>
+          </div>
+          <div class="stat-number">—</div>
+          <div class="stat-foot">Records available in your account</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Appointments</span>
+            <span class="stat-icon">📅</span>
+          </div>
+          <div class="stat-number">—</div>
+          <div class="stat-foot">Your scheduled consultations</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Prescriptions</span>
+            <span class="stat-icon">💊</span>
+          </div>
+          <div class="stat-number">—</div>
+          <div class="stat-foot">Prescriptions available to review</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Account role</span>
+            <span class="stat-icon">🛡️</span>
+          </div>
+          <div class="stat-number" style="font-size:23px">Patient</div>
+          <div class="stat-foot">Personal healthcare workspace</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-grid" style="margin-top:27px">
+      <article class="panel">
+        <h2 class="panel-title">Appointments</h2>
+        <p class="panel-subtitle">Keep track of consultations and follow-up visits.</p>
+
+        <div class="empty">
+          <div class="empty-icon">📅</div>
+          <strong>Appointment data is not connected yet</strong>
+          <p>Your upcoming visits will appear here once appointment storage is implemented.</p>
+          <a class="btn" href="./patient-appointments.html">View appointments</a>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2 class="panel-title">Medical records</h2>
+        <p class="panel-subtitle">Find health documents you have permission to access.</p>
+
+        <div class="empty">
+          <div class="empty-icon">📁</div>
+          <strong>Medical records are not connected yet</strong>
+          <p>Your records will appear here after secure record storage is implemented.</p>
+          <a class="btn btn-secondary" href="./patient-records.html">View records</a>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div>
+          <h2>Prescriptions</h2>
+          <p>Review prescriptions provided by your healthcare professional.</p>
+        </div>
+        <a href="./patient-prescriptions.html" style="color:var(--primary);font-size:12px;font-weight:700">View all</a>
+      </div>
+
+      <div class="panel">
+        <div class="empty" style="margin-top:0">
+          <div class="empty-icon">💊</div>
+          <strong>Prescription data is not connected yet</strong>
+          <p>Prescriptions will be displayed here after secure storage and access permissions are implemented.</p>
+          <a class="btn btn-secondary" href="./patient-prescriptions.html">Open prescriptions</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div>
+          <h2>Quick access</h2>
+          <p>Shortcuts to the main areas of MediVault.</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <a class="quick-card" href="./patient-records.html">
+          <span class="quick-icon">📋</span>
+          <span>
+            <strong>Medical records</strong>
+            <small>Health documents and history</small>
+          </span>
+        </a>
+
+        <a class="quick-card" href="./patient-appointments.html">
+          <span class="quick-icon">🗓️</span>
+          <span>
+            <strong>Appointments</strong>
+            <small>Consultations and follow-ups</small>
+          </span>
+        </a>
+
+        <a class="quick-card" href="./patient-prescriptions.html">
+          <span class="quick-icon">💊</span>
+          <span>
+            <strong>Prescriptions</strong>
+            <small>Medication information</small>
+          </span>
+        </a>
+
+        <a class="quick-card" href="./patient-assistant.html">
+          <span class="quick-icon">🤖</span>
+          <span>
+            <strong>AI health assistant</strong>
+            <small>General health information</small>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div>
+          <h2>AI health assistant</h2>
+          <p>General health information, not a medical diagnosis.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;align-items:center;gap:15px">
+          <div class="quick-icon" style="width:48px;height:48px;font-size:24px">🤖</div>
+          <div>
+            <strong style="font-size:13px">Have a general health question?</strong>
+            <p class="panel-subtitle">Open the assistant to ask a general health question.</p>
+          </div>
+        </div>
+
+        <p style="margin-top:18px">
+          <a class="btn" href="./patient-assistant.html">Open AI assistant</a>
+        </p>
+
+        <div class="health-note">
+          <strong>Important health notice</strong>
+          The AI assistant provides general health information only. It does not replace a qualified healthcare professional. For an emergency in India, call 112.
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <div>
+          <h2>Your profile</h2>
+          <p>Your registered account information.</p>
+        </div>
+        <a href="./patient-profile.html" style="color:var(--primary);font-size:12px;font-weight:700">View profile</a>
+      </div>
+
+      <div class="panel">
+        <p class="panel-subtitle" style="margin-top:0">
+          Full name:
+          <strong id="profileName" style="color:var(--ink)">Loading...</strong>
+        </p>
+        <p class="panel-subtitle">
+          Email address:
+          <strong id="profileEmail" style="color:var(--ink)">Loading...</strong>
+        </p>
+        <p class="panel-subtitle">
+          Account type:
+          <strong style="color:var(--ink)">Patient</strong>
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      © <span id="year"></span> MediVault · Healthcare, organised.<br>
+      Your privacy and the security of your health information matter.
+    </footer>
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      doc,
+      getDoc,
+      signOut
+    } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const $ = (id) => document.getElementById(id);
+
+    $("todayDate").textContent = new Intl.DateTimeFormat("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(new Date());
+
+    $("year").textContent = new Date().getFullYear();
+
+    $("logoutButton").addEventListener("click", async () => {
+      $("logoutButton").disabled = true;
+      $("logoutButton").textContent = "Logging out...";
+
+      try {
+        await signOut(auth);
+        window.location.replace("./login.html");
+      } catch (error) {
+        console.error("Logout failed:", error);
+        $("logoutButton").disabled = false;
+        $("logoutButton").textContent = "Log out";
+        alert("Could not log out. Please try again.");
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("./login.html");
+        return;
+      }
+
+      try {
+        const snapshot = await getDoc(doc(db, "users", user.uid));
+
+        if (!snapshot.exists()) {
+          alert("Your MediVault profile could not be found. Please contact support.");
+          await signOut(auth);
+          window.location.replace("./login.html");
+          return;
+        }
+
+        const profile = snapshot.data();
+
+        if (profile.role !== "patient") {
+          if (profile.role === "doctor") {
+            window.location.replace("./doctor-dashboard.html");
+          } else {
+            await signOut(auth);
+            window.location.replace("./login.html");
+          }
+          return;
+        }
+
+        const fullName = profile.fullName || user.displayName || "Patient";
+        const firstName = fullName.trim().split(/\s+/)[0] || "Patient";
+
+        $("welcomeName").textContent = firstName;
+        $("profileName").textContent = fullName;
+        $("profileEmail").textContent =
+          profile.email || user.email || "Not provided";
+
+      } catch (error) {
+        console.error("Could not load patient profile:", error);
+
+        $("welcomeName").textContent = "there";
+        $("profileName").textContent = "Unable to load";
+        $("profileEmail").textContent = "Unable to load";
+
+        if (error.code === "permission-denied") {
+          alert("MediVault could not read your profile. Please check your Firestore security rules.");
+        }
+      }
+    });
+  </script>
+
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>

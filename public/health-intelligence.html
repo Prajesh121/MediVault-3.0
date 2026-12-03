@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Health Intelligence | MediVault</title><link rel="stylesheet" href="./css/medivault2.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body><header class="top"><a class="brand" href="/">MediVault <small>2.0</small></a><nav id="roleNav"><a href="/login.html">Sign in</a></nav></header><main class="wrap"><p><a class="secondary" id="backDashboard" href="/login.html">← Back to dashboard</a></p><section class="hero"><div><p class="eyebrow">CONNECTED CARE</p><h1>Health Intelligence</h1><p>Bring symptoms, reports, recovery updates and appointment preparation into one patient-controlled health timeline.</p></div><div class="hero-chip">AI-assisted · Clinician-reviewed</div></section><section class="grid two"><article class="panel"><h2>Add a health timeline event</h2><p class="muted">Record a symptom, measurement, report or consultation. Only save information you are comfortable storing in your account.</p><form id="eventForm"><label>Event type<select id="eventType" required><option value="symptom">Symptom</option><option value="measurement">Measurement</option><option value="report">Medical report</option><option value="appointment">Consultation</option><option value="recovery">Recovery update</option></select></label><label>Date<input id="eventDate" type="date" required></label><label>Title<input id="eventTitle" maxlength="120" required placeholder="e.g. Headache began"></label><label>Details<textarea id="eventDetails" maxlength="2000" rows="4" placeholder="Describe what happened. Avoid emergency use."></textarea></label><button class="primary">Save to my timeline</button><p id="eventStatus" class="status" role="status"></p></form></article><article class="panel"><h2>AI report explainer</h2><p class="muted">Paste report text to receive a plain-language explanation and questions to discuss with a qualified clinician. This is not a diagnosis.</p><form id="reportForm"><label for="reportFile">Upload medical report (PDF, JPG or PNG)</label><input id="reportFile" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" required><p class="muted">The report is read in your browser for analysis. Review extracted text before sending; avoid uploading documents you do not have permission to share.</p><div id="reportFileStatus" class="status" aria-live="polite"></div><button class="primary" id="analyseReportButton">Analyse uploaded report</button></form><div id="reportResult" class="result" aria-live="polite"></div></article></section><section class="panel"><div class="section-head"><div><h2>My health timeline</h2><p class="muted">Chronological events saved to your signed-in Firebase account.</p></div><button id="refreshEvents" class="secondary">Refresh</button></div><div id="timeline" class="timeline"><p class="muted">Sign in to load your timeline.</p></div></section><section class="panel"><h2>Prepare for an appointment</h2><p class="muted">Create a concise summary from the events you select. Review it before sharing with your doctor.</p><button id="prepareSummary" class="secondary">Prepare my appointment summary</button><pre id="appointmentSummary" class="result"></pre></section></main><script type="module" src="./js/health-intelligence.js"></script>
+<script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc,signOut} from './js/firebase.js';
+const roleRequired='patient';
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));
+  const profile=snap.exists()?snap.data():null;
+  const role=profile?.role;
+  if(role!==roleRequired || (role==='doctor' && profile?.verificationStatus!=='verified')){
+   await signOut(auth); alert('This page is restricted to patient accounts.');
+   location.replace('/login.html'); return;
+  }
+  const dashboard=role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html';
+  const back=document.getElementById('backDashboard'); if(back) back.href=dashboard;
+  const nav=document.getElementById('roleNav');
+  if(nav) nav.innerHTML=`<a href="${dashboard}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a><a href="/gis.html">GeoHealth</a>`;
+ }catch(e){console.error('Role check failed',e);location.replace('/login.html');}
+});
+</script>
+</body></html>

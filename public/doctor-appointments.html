@@ -1,0 +1,964 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fc">
+  <title>Appointments | MediVault</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #2864e8;
+      --ink: #192e50;
+      --muted: #788ba9;
+      --bg: #f4f7fc;
+      --border: #dfe8f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 252px;
+      padding: 27px 18px 20px;
+      background: white;
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      z-index: 5;
+    }
+
+    .brand {
+      display: block;
+      margin: 0 0 30px 10px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1.3px;
+    }
+
+    .brand span { color: var(--blue); }
+
+    .mini-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 12px;
+      margin-bottom: 25px;
+      background: #f6f8fd;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--blue);
+      color: white;
+      font-weight: 800;
+    }
+
+    .mini-profile strong, .mini-profile small { display: block; }
+    .mini-profile strong { font-size: 13px; }
+    .mini-profile small {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-label {
+      margin: 0 10px 10px;
+      color: #96a5bd;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      font-weight: 800;
+    }
+
+    .nav { display: grid; gap: 5px; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 11px;
+      color: #5e7291;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav a:hover, .nav a.active {
+      background: #eaf1ff;
+      color: var(--blue);
+    }
+
+    .nav-icon { width: 21px; text-align: center; font-size: 17px; }
+
+    .logout {
+      position: absolute;
+      bottom: 20px;
+      left: 18px;
+      width: calc(100% - 36px);
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: white;
+      color: #607493;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main {
+      margin-left: 252px;
+      padding: 32px clamp(18px, 3vw, 45px);
+      max-width: 1600px;
+    }
+
+    .eyebrow {
+      color: #7184a5;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 9px 0 8px;
+      font-size: clamp(25px, 3vw, 33px);
+      letter-spacing: -1.2px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .page-header { margin-bottom: 26px; }
+
+    .banner {
+      padding: 23px 25px;
+      margin-bottom: 22px;
+      border: 1px solid #d8e6ff;
+      border-radius: 17px;
+      background: linear-gradient(115deg, #e8f0ff, #f3f7ff 70%, #e4f8f5);
+    }
+
+    .banner h2 { margin: 0 0 8px; font-size: 18px; }
+    .banner p {
+      margin: 0;
+      color: #637b9f;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 23px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 20px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 7px 24px rgba(30,65,120,.035);
+    }
+
+    .stat-label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-number { margin-top: 13px; font-size: 28px; font-weight: 800; }
+    .stat-help { margin-top: 6px; color: #8b9ab0; font-size: 10px; line-height: 1.6; }
+
+    .panel {
+      padding: 23px;
+      margin-bottom: 22px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      box-shadow: 0 7px 24px rgba(30,65,120,.035);
+    }
+
+    .panel-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .panel h2 { margin: 0 0 8px; font-size: 18px; }
+
+    .help {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
+    }
+
+    .filter {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: white;
+      color: #607493;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter.active {
+      border-color: #c8d8ff;
+      background: #eaf1ff;
+      color: var(--blue);
+    }
+
+    .search {
+      width: min(100%, 300px);
+      padding: 11px 12px;
+      border: 1px solid #d4dfef;
+      border-radius: 10px;
+      outline: none;
+      background: #fbfcff;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .search:focus { border-color: var(--blue); }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      margin: 14px 0;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .message.show { display: block; }
+    .message.error { background: #fff0f0; color: #a3333b; }
+    .message.success { background: #edfaf3; color: #18794e; }
+    .message.info { background: #f0f5ff; color: #315da9; }
+
+    .appointment-list { display: grid; gap: 14px; }
+
+    .appointment-card {
+      padding: 19px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fbfcff;
+      min-width: 0;
+    }
+
+    .appointment-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .appointment-card h3 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .appointment-subtitle {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+
+    .appointment-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 17px;
+    }
+
+    .meta-item {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      min-width: 0;
+    }
+
+    .meta-item span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .meta-item strong {
+      display: block;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: #fff2d9;
+      color: #996500;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status.approved { background: #e8f8ef; color: #18794e; }
+    .status.rejected { background: #fff0f0; color: #a3333b; }
+    .status.completed { background: #eaf1ff; color: #315fbd; }
+
+    .reason {
+      margin-top: 14px;
+      color: #536986;
+      font-size: 12px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .primary, .secondary, .danger {
+      padding: 10px 13px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      border: 1px solid var(--blue);
+      background: var(--blue);
+      color: white;
+    }
+
+    .secondary {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--blue);
+    }
+
+    .danger {
+      border: 1px solid #f1d0d2;
+      background: #fff5f5;
+      color: #b63842;
+    }
+
+    button:disabled { opacity: .55; cursor: wait; }
+
+    .empty {
+      padding: 30px 15px;
+      border: 1px dashed #cfdbed;
+      border-radius: 13px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .notice {
+      padding: 13px 15px;
+      margin-top: 18px;
+      border-radius: 10px;
+      background: #f3f7ff;
+      color: #5d7193;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .footer {
+      padding: 22px 8px;
+      color: #9aa7ba;
+      font-size: 10px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    @media(max-width:1200px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media(max-width:750px) {
+      .sidebar {
+        position: static;
+        width: 100%;
+        padding: 18px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand { margin-bottom: 18px; }
+      .mini-profile { margin-bottom: 15px; }
+      .nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .nav-label { margin-top: 12px; }
+      .logout { position: static; width: 100%; margin-top: 15px; }
+      .main { margin-left: 0; padding: 22px 14px; }
+      .panel { padding: 17px; }
+      .appointment-meta { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width:380px) {
+      .stats { grid-template-columns: 1fr; }
+      .appointment-top { flex-direction: column; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/doctor-dashboard.html">Medi<span>Vault</span></a>
+
+    <div class="mini-profile">
+      <div class="avatar" id="avatarLetter">D</div>
+      <div>
+        <strong id="sidebarName">Loading profile...</strong>
+        <small>Doctor account</small>
+      </div>
+    </div>
+
+    <p class="nav-label">DOCTOR WORKSPACE</p>
+
+    <nav class="nav" aria-label="Doctor navigation">
+      <a href="/doctor-dashboard.html"><span class="nav-icon">⌂</span> Dashboard</a>
+      <a href="/doctor-records.html"><span class="nav-icon">▣</span> Medical Records</a>
+      <a href="/doctor-patients.html"><span class="nav-icon">♙</span> My Patients</a>
+      <a class="active" href="/doctor-appointments.html"><span class="nav-icon">▦</span> Appointments</a>
+      <a href="/doctor-prescriptions.html"><span class="nav-icon">✚</span> Prescriptions</a>
+      <a href="/doctor-messages.html"><span class="nav-icon">✉</span> Messages</a>
+      <a href="/doctor-assistant.html"><span class="nav-icon">✧</span> AI Health Assistant</a>
+      <a href="/doctor-profile.html"><span class="nav-icon">◉</span> Profile</a>
+    
+<a href="/doctor-copilot.html">Consultation Copilot</a>
+
+
+<a href="/doctor-recovery-tracker.html"><span class="nav-icon">♥</span> Patient Recovery Tracker</a>
+</nav>
+
+    <button class="logout" id="logoutButton" type="button">↪ &nbsp; Log out</button>
+  </aside>
+
+  <main class="main">
+    <header class="page-header">
+      <div class="eyebrow">Doctor workspace</div>
+      <h1>Appointments</h1>
+      <p class="subtitle">Review patient requests, approve or reject bookings, and manage consultations.</p>
+    </header>
+
+    <section class="banner">
+      <h2>Appointment requests</h2>
+      <p>Patients submit appointment requests from their own accounts. As a doctor, you can review requests, approve or reject them, and mark approved consultations as completed.</p>
+    </section>
+
+    <section class="stats">
+      <article class="stat">
+        <div class="stat-label">Pending requests</div>
+        <div class="stat-number" id="pendingCount">—</div>
+        <div class="stat-help">Waiting for your decision</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">Approved</div>
+        <div class="stat-number" id="approvedCount">—</div>
+        <div class="stat-help">Confirmed appointments</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">Today's appointments</div>
+        <div class="stat-number" id="todayCount">—</div>
+        <div class="stat-help">Approved visits scheduled for today</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">Completed</div>
+        <div class="stat-number" id="completedCount">—</div>
+        <div class="stat-help">Consultations completed</div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Patient appointment requests</h2>
+          <p class="help">Review each request before making a decision.</p>
+        </div>
+        <button class="secondary" id="refreshButton" type="button">↻ Refresh</button>
+      </div>
+
+      <div class="filters" id="filters">
+        <button type="button" class="filter active" data-filter="All">All</button>
+        <button type="button" class="filter" data-filter="Pending">Pending</button>
+        <button type="button" class="filter" data-filter="Approved">Approved</button>
+        <button type="button" class="filter" data-filter="Rejected">Rejected</button>
+        <button type="button" class="filter" data-filter="Completed">Completed</button>
+      </div>
+
+      <input class="search" id="searchInput" type="search" placeholder="Search by patient UID or reason..." aria-label="Search appointments">
+
+      <div id="listMessage" class="message" role="status" aria-live="polite"></div>
+
+      <div id="appointmentList" class="appointment-list" style="margin-top:17px">
+        <div class="empty">Checking your account...</div>
+      </div>
+
+      <div class="notice">
+        🔒 Appointment data is loaded for the signed-in doctor. Firestore security rules must also enforce which appointment records doctors can read and update.
+      </div>
+    </section>
+
+    <footer class="footer">
+      © <span id="year"></span> MediVault · Healthcare, organised.<br>
+      Patient booking and doctor approval are separate actions.
+    </footer>
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      doc,
+      getDoc,
+      collection,
+      getDocs,
+      query,
+      where,
+      updateDoc,
+      serverTimestamp,
+      signOut
+    } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const $ = id => document.getElementById(id);
+
+    let doctorUid = null;
+    let doctorVerified = false;
+    let appointments = [];
+    let activeFilter = "All";
+    let busy = false;
+
+    const allowedStatuses = [
+      "Pending",
+      "Approved",
+      "Rejected",
+      "Completed"
+    ];
+
+    $("year").textContent = new Date().getFullYear();
+
+    function showMessage(text, type = "error") {
+      $("listMessage").textContent = text;
+      $("listMessage").className = `message show ${type}`;
+    }
+
+    function clearMessage() {
+      $("listMessage").textContent = "";
+      $("listMessage").className = "message";
+    }
+
+    function makeElement(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined) el.textContent = text;
+      return el;
+    }
+
+    function getStatus(item) {
+      const value = String(item.status || "Pending").toLowerCase();
+
+      if (value === "approved" || value === "scheduled") return "Approved";
+      if (value === "rejected" || value === "declined") return "Rejected";
+      if (value === "completed") return "Completed";
+      if (value === "cancelled" || value === "canceled") return "Rejected";
+      return "Pending";
+    }
+
+    function appointmentDateTime(item) {
+      if (!item.appointmentDate || !item.appointmentTime) return null;
+
+      const date = new Date(`${item.appointmentDate}T${item.appointmentTime}`);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function formatDate(value) {
+      if (!value) return "Not provided";
+
+      const date = new Date(`${value}T00:00:00`);
+
+      if (Number.isNaN(date.getTime())) return String(value);
+
+      return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      try {
+        const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+
+        if (!profileSnapshot.exists()) {
+          await signOut(auth);
+          window.location.replace("/login.html");
+          return;
+        }
+
+        const profile = profileSnapshot.data();
+
+        if (profile.role !== "doctor") {
+          window.location.replace("/patient-dashboard.html");
+          return;
+        }
+
+        doctorUid = user.uid;
+        doctorVerified = profile.verificationStatus === "verified";
+
+        const name = profile.fullName || user.displayName || "Doctor";
+        $("sidebarName").textContent = name;
+        $("avatarLetter").textContent = name.trim().charAt(0).toUpperCase() || "D";
+
+        if (!doctorVerified) {
+          $("appointmentList").replaceChildren(
+            makeElement("div", "empty", "Your doctor account is awaiting verification. You cannot manage appointments yet.")
+          );
+          $("refreshButton").disabled = true;
+          return;
+        }
+
+        await loadAppointments();
+      } catch (error) {
+        console.error("Doctor profile error:", error);
+        showMessage("Could not load your doctor profile. Check your Firebase connection and security rules.");
+        $("appointmentList").replaceChildren(
+          makeElement("div", "empty", "Unable to load the doctor workspace.")
+        );
+      }
+    });
+
+    async function loadAppointments() {
+      if (!doctorUid || !doctorVerified || busy) return;
+
+      busy = true;
+      $("refreshButton").disabled = true;
+      $("appointmentList").replaceChildren(
+        makeElement("div", "empty", "Loading appointment requests...")
+      );
+      clearMessage();
+
+      try {
+        // This query expects patient booking documents to contain doctorId.
+        const appointmentQuery = query(
+          collection(db, "appointments"),
+          where("doctorId", "==", doctorUid)
+        );
+
+        const snapshot = await getDocs(appointmentQuery);
+
+        appointments = snapshot.docs.map(documentSnapshot => ({
+          id: documentSnapshot.id,
+          ...documentSnapshot.data()
+        }));
+
+        appointments.sort((a, b) => {
+          const dateA = appointmentDateTime(a)?.getTime() ?? 0;
+          const dateB = appointmentDateTime(b)?.getTime() ?? 0;
+          return dateA - dateB;
+        });
+
+        updateStats();
+        renderAppointments();
+      } catch (error) {
+        console.error("Appointments loading error:", error);
+
+        $("appointmentList").replaceChildren(
+          makeElement(
+            "div",
+            "empty",
+            "Appointments could not be loaded. Check that patient bookings are saved in the appointments collection with the correct doctorId field and that Firestore rules allow this doctor to read them."
+          )
+        );
+
+        if (error.code === "permission-denied") {
+          showMessage("Firestore denied access to the appointments. The security rules need to support authorised doctor reads.");
+        } else {
+          showMessage("Could not load appointment requests. Check the browser console for details.");
+        }
+      } finally {
+        busy = false;
+        $("refreshButton").disabled = false;
+      }
+    }
+
+    function updateStats() {
+      const today = new Date();
+      const localToday =
+        `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+      $("pendingCount").textContent =
+        appointments.filter(item => getStatus(item) === "Pending").length;
+
+      $("approvedCount").textContent =
+        appointments.filter(item => getStatus(item) === "Approved").length;
+
+      $("completedCount").textContent =
+        appointments.filter(item => getStatus(item) === "Completed").length;
+
+      $("todayCount").textContent =
+        appointments.filter(item =>
+          getStatus(item) === "Approved" &&
+          item.appointmentDate === localToday
+        ).length;
+    }
+
+    function renderAppointments() {
+      const term = $("searchInput").value.trim().toLowerCase();
+
+      let filtered = appointments.filter(item => {
+        const status = getStatus(item);
+        const matchesFilter = activeFilter === "All" || status === activeFilter;
+
+        const searchable = [
+          item.patientId,
+          item.patientName,
+          item.reason,
+          item.notes,
+          item.appointmentDate,
+          item.appointmentTime
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        return matchesFilter && searchable.includes(term);
+      });
+
+      $("appointmentList").replaceChildren();
+
+      if (!filtered.length) {
+        const emptyText = appointments.length
+          ? "No appointments match this filter or search."
+          : "No appointment requests have been found for your account yet.";
+
+        $("appointmentList").append(makeElement("div", "empty", emptyText));
+        return;
+      }
+
+      for (const item of filtered) {
+        $("appointmentList").append(createAppointmentCard(item));
+      }
+    }
+
+    function createAppointmentCard(item) {
+      const card = makeElement("article", "appointment-card");
+      const top = makeElement("div", "appointment-top");
+      const info = document.createElement("div");
+
+      const reason = item.reason || item.purpose || "Appointment request";
+      const patientId = item.patientId || item.patientUid || "Not provided";
+      const status = getStatus(item);
+
+      info.append(
+        makeElement("h3", "", reason),
+        makeElement("div", "appointment-subtitle", `Patient UID: ${patientId}`)
+      );
+
+      const statusClass = status === "Approved"
+        ? "status approved"
+        : status === "Rejected"
+          ? "status rejected"
+          : status === "Completed"
+            ? "status completed"
+            : "status";
+
+      top.append(info, makeElement("span", statusClass, status));
+      card.append(top);
+
+      const metadata = makeElement("div", "appointment-meta");
+
+      const dateItem = makeElement("div", "meta-item");
+      dateItem.append(
+        makeElement("span", "", "Requested date"),
+        makeElement("strong", "", formatDate(item.appointmentDate || item.date))
+      );
+
+      const timeItem = makeElement("div", "meta-item");
+      timeItem.append(
+        makeElement("span", "", "Requested time"),
+        makeElement("strong", "", item.appointmentTime || item.time || "Not provided")
+      );
+
+      metadata.append(dateItem, timeItem);
+      card.append(metadata);
+
+      if (item.notes) {
+        card.append(makeElement("p", "reason", `Patient notes: ${item.notes}`));
+      }
+
+      const actions = makeElement("div", "actions");
+
+      if (status === "Pending") {
+        const approve = makeElement("button", "primary", "✓ Approve");
+        approve.type = "button";
+        approve.addEventListener("click", () => updateAppointmentStatus(item, "Approved"));
+
+        const reject = makeElement("button", "danger", "✕ Reject");
+        reject.type = "button";
+        reject.addEventListener("click", () => updateAppointmentStatus(item, "Rejected"));
+
+        actions.append(approve, reject);
+      } else if (status === "Approved") {
+        const complete = makeElement("button", "primary", "✓ Mark completed");
+        complete.type = "button";
+        complete.addEventListener("click", () => updateAppointmentStatus(item, "Completed"));
+
+        const reject = makeElement("button", "danger", "Cancel appointment");
+        reject.type = "button";
+        reject.addEventListener("click", () => updateAppointmentStatus(item, "Rejected"));
+
+        actions.append(complete, reject);
+      } else {
+        const statusNote = makeElement(
+          "span",
+          "appointment-subtitle",
+          status === "Completed"
+            ? "This consultation is marked completed."
+            : "This request is closed."
+        );
+
+        actions.append(statusNote);
+      }
+
+      card.append(actions);
+      return card;
+    }
+
+    async function updateAppointmentStatus(item, newStatus) {
+      if (!doctorUid || !doctorVerified || busy) return;
+      if (!allowedStatuses.includes(newStatus)) return;
+
+      const currentStatus = getStatus(item);
+
+      if (currentStatus === "Rejected" || currentStatus === "Completed") {
+        showMessage("This appointment is already closed.");
+        return;
+      }
+
+      const prompt = newStatus === "Approved"
+        ? "Approve this patient's appointment request?"
+        : newStatus === "Rejected"
+          ? "Reject this patient's appointment request?"
+          : "Mark this consultation as completed?";
+
+      if (!window.confirm(prompt)) return;
+
+      busy = true;
+      clearMessage();
+
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const response = await fetch(`/api/appointments/${encodeURIComponent(item.id)}/status`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ status: newStatus })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not update appointment.");
+
+        item.status = newStatus;
+        updateStats();
+        renderAppointments();
+
+        showMessage(
+          newStatus === "Approved"
+            ? "Appointment approved."
+            : newStatus === "Rejected"
+              ? "Appointment rejected."
+              : "Consultation marked completed.",
+          "success"
+        );
+      } catch (error) {
+        console.error("Appointment status update error:", error);
+
+        showMessage(error.message || "Could not update the appointment. Please try again.");
+      } finally {
+        busy = false;
+      }
+    }
+
+    $("filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+
+      activeFilter = button.dataset.filter;
+
+      document.querySelectorAll("[data-filter]").forEach(filterButton => {
+        filterButton.classList.toggle("active", filterButton === button);
+      });
+
+      renderAppointments();
+    });
+
+    $("searchInput").addEventListener("input", renderAppointments);
+    $("refreshButton").addEventListener("click", loadAppointments);
+
+    $("logoutButton").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.replace("/login.html");
+      } catch (error) {
+        console.error(error);
+        alert("Unable to log out. Please try again.");
+      }
+    });
+  </script>
+
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>

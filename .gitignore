@@ -1,0 +1,16 @@
+# Firebase credentials and secrets
+credentials/
+*service-account*.json
+.env
+.env.*
+
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+
+# Logs and local files
+*.log
+.DS_Store
+Thumbs.db

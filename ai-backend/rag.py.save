@@ -1,0 +1,88 @@
+python rag.pyimport json
+from pathlib import Path
+from sentence_transformers import SentenceTransformer, util
+
+DATASET_PATH = (
+    Path(__file__).parent
+    / "dataset"
+    / "pubmedqa"
+    / "data"
+    / "ori_pqal.json"
+)
+
+print("Loading PubMedQA dataset...")
+
+with open(DATASET_PATH, "r", encoding="utf-8") as file:
+    dataset = json.load(file)
+
+documents = []
+
+for record_id, record in dataset.items():
+    question = record.get("QUESTION", "")
+    contexts = record.get("CONTEXTS", [])
+    long_answer = record.get("LONG_ANSWER", "")
+
+    if isinstance(contexts, list):
+        context_text = " ".join(str(item) for item in contexts)
+    elif isinstance(contexts, dict):
+        context_text = " ".join(str(item) for item in contexts.values())
+    else:
+        context_text = str(contexts)
+
+    text = (
+        f"Research question: {question}\n"
+        f"Research context: {context_text}\n"
+        f"Research summary: {long_answer}"
+    ).strip()
+
+    if question and (context_text or long_answer):
+        documents.append({
+            "id": record_id,
+            "text": text,
+            "question": question,
+            "year": record.get("YEAR", "Unknown"),
+            "answer": long_answer,
+        })
+
+print(f"Prepared {len(documents)} research records.")
+print("Loading embedding model...")
+
+model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+
+print("Creating embeddings...")
+
+texts = [document["text"] for document in documents]
+embeddings = model.encode(
+    texts,
+    convert_to_tensor=True,
+    show_progress_bar=True,
+)
+
+print("RAG engine ready.")
+
+
+def retrieve_research(question, top_k=3):
+    question_embedding = model.encode(
+        question,
+        convert_to_tensor=True,
+    )
+
+    scores = util.cos_sim(question_embedding, embeddings)[0]
+    count = min(top_k, len(documents))
+    results = scores.topk(count)
+
+    matches = []
+
+    for score, index in zip(results.values.tolist(),
+                            results.indices.tolist()):
+        document = documents[index]
+
+        matches.append({
+            "id": document["id"],
+            "question": document["question"],
+            "year": document["year"],
+            "text": document["text"],
+            "similarity": round(float(score), 4),
+        })
+
+    return matches

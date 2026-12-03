@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Health Toolkit | MediVault 3.0</title><link rel="stylesheet" href="./css/medivault2.css"><style>
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feature-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;text-decoration:none;color:#172033;box-shadow:0 8px 24px #0f172a08;transition:.18s}
+.feature-card:hover{transform:translateY(-3px);border-color:#93c5fd;box-shadow:0 12px 28px #2563eb15}
+.feature-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#eaf1ff;color:#2563eb;font-size:22px;margin-bottom:12px}
+.feature-card h3{margin:0 0 6px;font-size:17px}.feature-card p{color:#64748b;font-size:13px;margin:0;line-height:1.55}
+textarea,input,select{font:inherit}.action{display:inline-block;background:#2563eb;color:white;border:0;border-radius:9px;padding:11px 16px;text-decoration:none;cursor:pointer;font-weight:650}.action.secondary{background:#eaf1ff;color:#1d4ed8}
+.result{white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px;min-height:60px;margin-top:14px}
+.note{font-size:12px;color:#64748b;line-height:1.5}.field{margin:12px 0}.field label{display:block;font-weight:650;font-size:13px}.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;margin-top:6px}
+</style>  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body data-role="patient">
+<header class="top"><a class="brand" href="/">MediVault <small>3.0</small></a><nav id="userNav"><a href="/login.html">Sign in</a></nav></header>
+<main class="wrap"><p><a class="action secondary" href="/patient-dashboard.html">← Back to dashboard</a></p>
+<section class="hero"><div><p class="eyebrow">PATIENT HEALTH WORKSPACE</p><h1>Your Health Toolkit</h1><p>A connected set of tools to help you organise health information and prepare for care.</p></div><span class="hero-chip">MediVault Intelligence</span></section>
+<section class="feature-grid"><a class="feature-card" href="./report-comparison.html"><div class="feature-icon">▤</div><h3>AI Medical Report Comparison</h3><p>Compare earlier and newer reports with AI-assisted summaries.</p></a><a class="feature-card" href="./appointment-prep.html"><div class="feature-icon">✎</div><h3>Appointment Preparation</h3><p>Organise symptoms, history and questions before a consultation.</p></a><a class="feature-card" href="./medication-review.html"><div class="feature-icon">✚</div><h3>Medication Review</h3><p>Prepare a medication reconciliation checklist for a clinician.</p></a><a class="feature-card" href="./emergency-card.html"><div class="feature-icon">♥</div><h3>Emergency Health Card</h3><p>Create a printable, patient-controlled emergency information card.</p></a><a class="feature-card" href="./health-intelligence.html"><div class="feature-icon">✦</div><h3>AI Health Intelligence</h3><p>Upload and understand medical reports.</p></a><a class="feature-card" href="./recovery-tracker.html"><div class="feature-icon">↗</div><h3>Recovery Tracker</h3><p>Record recovery progress and review clinician feedback.</p></a><a class="feature-card" href="./gis.html"><div class="feature-icon">⌖</div><h3>GeoHealth GIS</h3><p>Search hospitals and healthcare services by a specific place.</p></a><a class="feature-card" href="./patient-assistant.html"><div class="feature-icon">✧</div><h3>AI Health Assistant</h3><p>Ask health-information questions with safety-focused responses.</p></a></section><section class="panel" style="margin-top:20px"><h2>How MediVault connects your care</h2><p class="muted">Your records, appointments, recovery updates and AI-assisted preparation work together to help you have more informed conversations with your care team. AI outputs are drafts or educational summaries—not clinical decisions.</p></section></main><script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc} from './js/firebase.js';
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));
+  if(!snap.exists()){location.replace('/login.html');return;}
+  const role=snap.data().role;
+  const required=document.body.dataset.role;
+  if(required && role!==required){alert('This feature is not available for this account type.');location.replace(role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html');return;}
+  const n=document.getElementById('userNav');
+  if(n)n.innerHTML=`<a href="${role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html'}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a><a href="/gis.html">GeoHealth GIS</a>`;
+ }catch(e){console.error(e);location.replace('/login.html');}
+});
+</script></body></html>

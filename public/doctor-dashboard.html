@@ -1,0 +1,714 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f7fc">
+  <title>Doctor Dashboard | MediVault</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --blue: #2864e8;
+      --ink: #192e50;
+      --muted: #788ba9;
+      --bg: #f4f7fc;
+      --border: #dfe8f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 252px;
+      padding: 27px 18px 20px;
+      background: white;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      overflow-y: auto;
+      transition: transform .2s;
+    }
+
+    .brand {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1.3px;
+      margin: 0 0 30px 10px;
+    }
+
+    .brand span { color: var(--blue); }
+
+    .mini-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 12px;
+      margin-bottom: 25px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #f6f8fd;
+      overflow-wrap: anywhere;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(145deg,#4385ff,#2454d6);
+      color: white;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .mini-profile strong, .mini-profile small { display: block; }
+    .mini-profile strong { font-size: 13px; }
+    .mini-profile small {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-label {
+      margin: 0 10px 10px;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      color: #96a5bd;
+      font-weight: 800;
+    }
+
+    .nav { display: grid; gap: 5px; }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 11px;
+      color: #5e7291;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background .2s, color .2s;
+    }
+
+    .nav a:hover, .nav a.active {
+      background: #eaf1ff;
+      color: var(--blue);
+    }
+
+    .nav-icon {
+      width: 21px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .sidebar-bottom { margin-top: auto; padding-top: 25px; }
+
+    .privacy-note {
+      padding: 13px;
+      margin-bottom: 15px;
+      background: #f4faf8;
+      border: 1px solid #dcefe8;
+      border-radius: 13px;
+    }
+
+    .privacy-note strong { font-size: 11px; }
+
+    .privacy-note p {
+      margin: 7px 0 0;
+      color: #67887f;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .logout {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: white;
+      color: #607493;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .logout:hover { color: #c13f48; }
+
+    .main {
+      margin-left: 252px;
+      padding: 32px clamp(20px,3.2vw,48px) 30px;
+      max-width: 1800px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 30px;
+    }
+
+    .topbar-left { display: flex; align-items: flex-start; gap: 12px; }
+
+    .eyebrow {
+      color: #7184a5;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 9px 0 0;
+      font-size: clamp(25px,3vw,33px);
+      letter-spacing: -1.3px;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+
+    .date {
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: white;
+      color: #647895;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .dot { width: 7px; height: 7px; background: #16b981; border-radius: 50%; }
+
+    .welcome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 30px;
+      margin-bottom: 29px;
+      border: 1px solid #d8e6ff;
+      border-radius: 20px;
+      background: linear-gradient(115deg,#e8f0ff,#f3f7ff 68%,#e4f8f5);
+    }
+
+    .welcome h2 {
+      margin: 10px 0;
+      font-size: 23px;
+      letter-spacing: -.7px;
+    }
+
+    .welcome p {
+      max-width: 650px;
+      margin: 0;
+      color: #637b9f;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .welcome-icon {
+      width: 82px;
+      height: 82px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 24px;
+      background: rgba(255,255,255,.8);
+      font-size: 39px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 17px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -.5px;
+    }
+
+    .section-heading p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 15px;
+    }
+
+    .stat-card {
+      min-width: 0;
+      padding: 21px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: white;
+      box-shadow: 0 7px 24px rgba(30,65,120,.035);
+    }
+
+    .stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label { color: #7587a5; font-size: 12px; font-weight: 600; }
+
+    .stat-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: #edf3ff;
+      font-size: 18px;
+    }
+
+    .stat-number {
+      margin-top: 20px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -.8px;
+      overflow-wrap: anywhere;
+    }
+
+    .stat-foot {
+      margin-top: 8px;
+      color: #8796ad;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .quick-section, .profile-section { margin-top: 30px; }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 14px;
+    }
+
+    .quick-card {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: white;
+      transition: transform .18s, border-color .18s, box-shadow .18s;
+    }
+
+    .quick-card:hover {
+      transform: translateY(-2px);
+      border-color: #b9cdf5;
+      box-shadow: 0 8px 22px rgba(30,65,120,.06);
+    }
+
+    .quick-icon {
+      width: 41px;
+      height: 41px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #edf3ff;
+      font-size: 19px;
+    }
+
+    .quick-card strong { display: block; font-size: 12px; line-height: 1.5; }
+    .quick-card small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+
+    .view-profile {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .profile-card {
+      padding: 20px 24px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: white;
+      box-shadow: 0 7px 24px rgba(30,65,120,.035);
+    }
+
+    .profile-row {
+      margin: 0;
+      padding: 8px 0;
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-row strong { color: var(--ink); font-weight: 700; }
+
+    .footer {
+      padding: 27px 10px 0;
+      color: #9aa7ba;
+      font-size: 10px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .mobile-menu {
+      display: none;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+    }
+
+    @media(max-width:1150px) {
+      .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .quick-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+
+    @media(max-width:700px) {
+      .sidebar {
+        width: min(290px,85vw);
+        transform: translateX(-105%);
+        box-shadow: none;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 12px 0 35px rgba(20,40,80,.13);
+      }
+
+      .main { margin-left: 0; padding: 22px 16px 28px; }
+      .mobile-menu { display: inline-grid; }
+      .topbar { align-items: flex-start; }
+      .topbar h1 { font-size: 25px; }
+      .date { display: none; }
+      .status { padding: 8px; font-size: 10px; }
+      .welcome { padding: 22px 19px; }
+      .welcome h2 { font-size: 20px; }
+      .welcome-icon { width: 56px; height: 56px; border-radius: 16px; font-size: 28px; }
+      .stat-card { padding: 16px; }
+      .stat-number { font-size: 25px; }
+      .quick-actions { gap: 10px; }
+      .quick-card { padding: 13px; gap: 9px; }
+      .quick-icon { width: 35px; height: 35px; }
+    }
+
+    @media(max-width:380px) {
+      .stats { gap: 9px; }
+      .stat-card { padding: 12px; }
+      .stat-label { font-size: 11px; }
+      .quick-actions { grid-template-columns: 1fr; }
+      .welcome-icon { display: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/doctor-dashboard.html">Medi<span>Vault</span></a>
+
+    <div class="mini-profile">
+      <div class="avatar" id="avatarLetter">D</div>
+      <div>
+        <strong id="sidebarName">Loading profile...</strong>
+        <small>Doctor account</small>
+      </div>
+    </div>
+
+    <p class="nav-label">DOCTOR WORKSPACE</p>
+
+    <nav class="nav" aria-label="Doctor navigation">
+      <a class="active" href="/doctor-dashboard.html"><span class="nav-icon">⌂</span> Dashboard</a>
+      <a href="/doctor-records.html"><span class="nav-icon">▣</span> Medical Records</a>
+      <a href="/doctor-patients.html"><span class="nav-icon">♙</span> My Patients</a>
+      <a href="/doctor-appointments.html"><span class="nav-icon">▦</span> Appointments</a>
+      <a href="/gis.html"><span class="nav-icon">⌖</span> Nearby Healthcare (GIS)</a>
+      <a href="/doctor-copilot.html"><span class="nav-icon">✦</span> Consultation Copilot</a>
+      
+      
+      <a href="/doctor-prescriptions.html"><span class="nav-icon">✚</span> Prescriptions</a>
+      <a href="/doctor-messages.html"><span class="nav-icon">✉</span> Messages</a>
+      <a href="/doctor-assistant.html"><span class="nav-icon">✧</span> AI Health Assistant</a>
+      <a href="/doctor-profile.html"><span class="nav-icon">◉</span> Profile</a>
+    
+<a href="/doctor-recovery-tracker.html"><span class="nav-icon">♥</span> Patient Recovery Tracker</a>
+</nav>
+
+    <div class="sidebar-bottom">
+      <div class="privacy-note">
+        <strong>🔒 Patient privacy matters</strong>
+        <p>Only access patient records for whom you have an active authorisation.</p>
+      </div>
+      <button class="logout" id="logoutButton" type="button">↪ &nbsp; Log out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu" id="menuButton" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div>
+          <div class="eyebrow">Healthcare management</div>
+          <h1>Dashboard</h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="date" id="todayDate"></div>
+        <div class="status"><span class="dot"></span> Doctor workspace</div>
+      </div>
+    </header>
+
+    <section class="welcome">
+      <div>
+        <div class="eyebrow">Welcome to MediVault</div>
+        <h2>Hello, Dr. <span id="welcomeName">there</span> 👋</h2>
+        <p>Manage your authorised patients, review medical records, and keep healthcare information organised in one place.</p>
+      </div>
+      <div class="welcome-icon" aria-hidden="true">🩺</div>
+    </section>
+
+    <section aria-labelledby="overviewTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="overviewTitle">Your workspace overview</h2>
+          <p>A quick look at your doctor account.</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Patients</span>
+            <span class="stat-icon">👥</span>
+          </div>
+          <div class="stat-number" id="patientCount">—</div>
+          <div class="stat-foot">Patients authorised to your account</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Medical records</span>
+            <span class="stat-icon">📋</span>
+          </div>
+          <div class="stat-number" id="recordCount">—</div>
+          <div class="stat-foot">Records for authorised patients</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Account status</span>
+            <span class="stat-icon">🛡️</span>
+          </div>
+          <div class="stat-number" id="verificationStat" style="font-size:21px">Checking</div>
+          <div class="stat-foot">Doctor verification status</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Account role</span>
+            <span class="stat-icon">🩺</span>
+          </div>
+          <div class="stat-number" style="font-size:23px">Doctor</div>
+          <div class="stat-foot">Healthcare professional workspace</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="quick-section">
+      <div class="section-heading">
+        <div>
+          <h2>Quick access</h2>
+          <p>Open a dedicated page for each task.</p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <a class="quick-card" href="/doctor-patients.html">
+          <span class="quick-icon">👥</span>
+          <span><strong>My Patients</strong><small>View authorised patients</small></span>
+        </a>
+
+        <a class="quick-card" href="/doctor-records.html">
+          <span class="quick-icon">📋</span>
+          <span><strong>Medical Records</strong><small>View and manage records</small></span>
+        </a>
+
+        <a class="quick-card" href="/doctor-appointments.html">
+          <span class="quick-icon">🗓️</span>
+          <span><strong>Appointments</strong><small>Consultations and follow-ups</small></span>
+        </a>
+
+        <a class="quick-card" href="/doctor-prescriptions.html">
+          <span class="quick-icon">💊</span>
+          <span><strong>Prescriptions</strong><small>Manage prescriptions</small></span>
+        </a>
+      </div>
+    </section>
+
+    <section class="profile-section">
+      <div class="section-heading">
+        <div>
+          <h2>Your profile</h2>
+          <p>Your registered account information.</p>
+        </div>
+        <a class="view-profile" href="/doctor-profile.html">View profile</a>
+      </div>
+
+      <div class="profile-card">
+        <p class="profile-row">Full name: <strong id="profileName">Loading...</strong></p>
+        <p class="profile-row">Email address: <strong id="profileEmail">Loading...</strong></p>
+        <p class="profile-row">Account type: <strong>Doctor</strong></p>
+        <p class="profile-row">Verification status: <strong id="profileVerification">Checking...</strong></p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      © <span id="year"></span> MediVault · Healthcare, organised.<br>
+      Your privacy and the security of patient information matter.
+    </footer>
+  </main>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      doc,
+      getDoc,
+      signOut
+    } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const $ = id => document.getElementById(id);
+
+    $("todayDate").textContent = new Intl.DateTimeFormat("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(new Date());
+
+    $("year").textContent = new Date().getFullYear();
+
+    $("menuButton").addEventListener("click", () => {
+      const opened = $("sidebar").classList.toggle("open");
+      $("menuButton").setAttribute("aria-expanded", String(opened));
+    });
+
+    $("logoutButton").addEventListener("click", async () => {
+      const button = $("logoutButton");
+      button.disabled = true;
+      button.textContent = "Logging out...";
+
+      try {
+        await signOut(auth);
+        window.location.replace("/login.html");
+      } catch (error) {
+        console.error("Logout error:", error);
+        button.disabled = false;
+        button.textContent = "↪ Log out";
+        alert("Unable to log out. Please try again.");
+      }
+    });
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      try {
+        const snapshot = await getDoc(doc(db, "users", user.uid));
+
+        if (!snapshot.exists()) {
+          await signOut(auth);
+          window.location.replace("/login.html");
+          return;
+        }
+
+        const profile = snapshot.data();
+
+        if (profile.role !== "doctor") {
+          window.location.replace("/patient-dashboard.html");
+          return;
+        }
+
+        const name = profile.fullName || user.displayName || "Doctor";
+        const firstName = name.trim().split(/\s+/)[0] || "Doctor";
+        const verification = profile.verificationStatus || "pending";
+
+        $("sidebarName").textContent = name;
+        $("welcomeName").textContent = firstName;
+        $("avatarLetter").textContent = firstName.charAt(0).toUpperCase();
+        $("profileName").textContent = name;
+        $("profileEmail").textContent = profile.email || user.email || "Not provided";
+        $("profileVerification").textContent = verification;
+        $("verificationStat").textContent =
+          verification === "verified" ? "Verified" : "Pending";
+
+        // The rules intentionally prohibit listing doctorPatientAccess.
+        // Do not report a fabricated patient or record count.
+        $("patientCount").textContent = "—";
+        $("recordCount").textContent = "—";
+      } catch (error) {
+        console.error("Doctor profile loading error:", error);
+        $("sidebarName").textContent = "Profile unavailable";
+        $("welcomeName").textContent = "there";
+        $("profileName").textContent = "Unable to load";
+        $("profileEmail").textContent = "Unable to load";
+        $("verificationStat").textContent = "Unavailable";
+
+        if (error.code === "permission-denied") {
+          alert("MediVault could not access your profile. Check your Firestore security rules.");
+        }
+      }
+    });
+  </script>
+
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>

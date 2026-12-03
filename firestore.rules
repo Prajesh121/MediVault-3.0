@@ -1,0 +1,318 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function userExists(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    function isPatient(uid) {
+      return userExists(uid) && userDoc(uid).role == 'patient';
+    }
+
+    function isVerifiedDoctor(uid) {
+      return userExists(uid)
+        && userDoc(uid).role == 'doctor'
+        && userDoc(uid).verificationStatus == 'verified';
+    }
+
+    function activeAccess(doctorId, patientId) {
+      return exists(/databases/$(database)/documents/doctorPatientAccess/$(doctorId + '_' + patientId))
+        && get(/databases/$(database)/documents/doctorPatientAccess/$(doctorId + '_' + patientId)).data.doctorId == doctorId
+        && get(/databases/$(database)/documents/doctorPatientAccess/$(doctorId + '_' + patientId)).data.patientId == patientId
+        && get(/databases/$(database)/documents/doctorPatientAccess/$(doctorId + '_' + patientId)).data.active == true;
+    }
+
+    function activeRelationship(doctorId, patientId) {
+      return exists(/databases/$(database)/documents/doctorPatientRelationships/$(doctorId + '_' + patientId))
+        && get(/databases/$(database)/documents/doctorPatientRelationships/$(doctorId + '_' + patientId)).data.doctorId == doctorId
+        && get(/databases/$(database)/documents/doctorPatientRelationships/$(doctorId + '_' + patientId)).data.patientId == patientId
+        && get(/databases/$(database)/documents/doctorPatientRelationships/$(doctorId + '_' + patientId)).data.active == true;
+    }
+
+    // User profile. A user may create their own profile once.
+    // Users cannot promote themselves or change their role/verification state.
+    match /users/{uid} {
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.role in ['patient', 'doctor']
+        && request.resource.data.fullName is string
+        && request.resource.data.email is string
+        && request.resource.data.verificationStatus ==
+          (request.resource.data.role == 'doctor' ? 'pending' : 'not_required');
+
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin()
+        || (isVerifiedDoctor(request.auth.uid)
+          && resource.data.role == 'patient'
+          && activeAccess(request.auth.uid, uid)));
+
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['fullName', 'phone', 'dateOfBirth', 'gender', 'bloodGroup', 'address', 'photoURL', 'updatedAt'])
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.verificationStatus == resource.data.verificationStatus
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+
+      match /recoveryUpdates/{entryId} {
+        allow read: if signedIn()
+          && (
+            request.auth.uid == uid
+            || (isVerifiedDoctor(request.auth.uid) && activeAccess(request.auth.uid, uid))
+            || isAdmin()
+          );
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['date','feeling','severity','notes','createdAt'])
+          && request.resource.data.date is string
+          && request.resource.data.feeling is string
+          && request.resource.data.severity is number
+          && request.resource.data.severity >= 0
+          && request.resource.data.severity <= 10
+          && request.resource.data.notes is string
+          && request.resource.data.createdAt == request.time;
+
+        // A verified doctor with active access may add review fields only.
+        allow update: if signedIn()
+          && isVerifiedDoctor(request.auth.uid)
+          && activeAccess(request.auth.uid, uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['doctorReviewNote','followUpStatus','followUpPlan','reviewedByDoctorId','reviewedAt'])
+          && request.resource.data.doctorReviewNote is string
+          && request.resource.data.followUpStatus is string
+          && request.resource.data.followUpPlan is string
+          && request.resource.data.reviewedByDoctorId == request.auth.uid
+          && request.resource.data.reviewedAt == request.time;
+
+        allow delete: if false;
+      }
+
+      match /healthEvents/{eventId} {
+        allow read: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['type','eventDate','title','details','createdAt'])
+          && request.resource.data.type is string
+          && request.resource.data.eventDate is string
+          && request.resource.data.title is string
+          && request.resource.data.details is string
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // Public directory: only discovery fields are exposed to patients.
+    // Publication and removal are controlled by trusted administrators.
+    match /publicDoctorProfiles/{doctorId} {
+      allow read: if signedIn()
+        && (
+          isAdmin()
+          || (isPatient(request.auth.uid)
+            && resource.data.verificationStatus == 'verified')
+        );
+
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'fullName', 'specialization', 'role', 'verificationStatus'
+        ])
+        && request.resource.data.uid == doctorId
+        && request.resource.data.fullName is string
+        && request.resource.data.specialization is string
+        && request.resource.data.role == 'doctor'
+        && request.resource.data.verificationStatus == 'verified'
+        && isVerifiedDoctor(doctorId);
+
+      allow delete: if isAdmin();
+    }
+
+    // Doctor-to-patient access grants are created/revoked only by trusted admins.
+    match /doctorPatientAccess/{accessId} {
+      allow read: if signedIn()
+        && (resource.data.doctorId == request.auth.uid
+          || resource.data.patientId == request.auth.uid
+          || isAdmin());
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['doctorId','patientId','active','createdAt','createdBy'])
+        && request.resource.data.doctorId is string
+        && request.resource.data.patientId is string
+        && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.createdBy == request.auth.uid
+        && accessId == request.resource.data.doctorId + '_' + request.resource.data.patientId
+        && isVerifiedDoctor(request.resource.data.doctorId)
+        && isPatient(request.resource.data.patientId);
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active','updatedAt'])
+        && request.resource.data.active is bool;
+      allow delete: if isAdmin();
+    }
+
+    // Appointment acceptance creates this relationship through the trusted server.
+    // Clients may read their own relationship but cannot grant themselves access.
+    match /doctorPatientRelationships/{relationshipId} {
+      allow read: if signedIn() && (resource.data.doctorId == request.auth.uid
+        || resource.data.patientId == request.auth.uid || isAdmin());
+      allow create, update, delete: if false;
+    }
+
+    match /appointments/{appointmentId} {
+      allow create: if signedIn()
+        && request.resource.data.patientId == request.auth.uid
+        && isPatient(request.auth.uid)
+        && request.resource.data.doctorId is string
+        && isVerifiedDoctor(request.resource.data.doctorId)
+        && request.resource.data.status == 'Pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.reason is string
+        && request.resource.data.keys().hasOnly([
+          'patientId','patientName','doctorId','doctorName','appointmentDate',
+          'appointmentTime','reason','notes','status','createdAt','updatedAt'
+        ]);
+
+      allow read: if signedIn()
+        && (resource.data.patientId == request.auth.uid
+          || (resource.data.doctorId == request.auth.uid && isVerifiedDoctor(request.auth.uid))
+          || isAdmin());
+
+      // Status changes go through the authenticated server endpoint, which
+      // atomically updates the appointment and creates/updates the relationship.
+      allow update: if false;
+
+      allow delete: if isAdmin();
+    }
+
+    match /medicalRecords/{recordId} {
+      allow read: if signedIn()
+        && (resource.data.patientId == request.auth.uid
+          || (resource.data.doctorId == request.auth.uid
+            && isVerifiedDoctor(request.auth.uid)
+            && activeAccess(request.auth.uid, resource.data.patientId))
+          || isAdmin());
+
+      allow create: if signedIn()
+        && isVerifiedDoctor(request.auth.uid)
+        && request.resource.data.doctorId == request.auth.uid
+        && isPatient(request.resource.data.patientId)
+        && activeAccess(request.auth.uid, request.resource.data.patientId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if signedIn()
+        && isVerifiedDoctor(request.auth.uid)
+        && resource.data.doctorId == request.auth.uid
+        && activeAccess(request.auth.uid, resource.data.patientId)
+        && request.resource.data.patientId == resource.data.patientId
+        && request.resource.data.doctorId == resource.data.doctorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if signedIn()
+        && isVerifiedDoctor(request.auth.uid)
+        && resource.data.doctorId == request.auth.uid
+        && activeAccess(request.auth.uid, resource.data.patientId);
+    }
+
+    match /prescriptions/{prescriptionId} {
+      allow read: if signedIn()
+        && (resource.data.patientId == request.auth.uid
+          || (resource.data.doctorId == request.auth.uid && isVerifiedDoctor(request.auth.uid))
+          || isAdmin());
+
+      allow create: if signedIn()
+        && isVerifiedDoctor(request.auth.uid)
+        && request.resource.data.doctorId == request.auth.uid
+        && isPatient(request.resource.data.patientId)
+        && activeAccess(request.auth.uid, request.resource.data.patientId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if signedIn()
+        && isVerifiedDoctor(request.auth.uid)
+        && resource.data.doctorId == request.auth.uid
+        && activeAccess(request.auth.uid, resource.data.patientId)
+        && request.resource.data.doctorId == resource.data.doctorId
+        && request.resource.data.patientId == resource.data.patientId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    // Flat messages collection used by both patient and doctor message pages.
+    match /messages/{messageId} {
+      allow read: if signedIn()
+        && (
+          (resource.data.patientId == request.auth.uid && isPatient(request.auth.uid))
+          || (resource.data.doctorId == request.auth.uid
+            && isVerifiedDoctor(request.auth.uid)
+            && (activeRelationship(request.auth.uid, resource.data.patientId) || activeAccess(request.auth.uid, resource.data.patientId)))
+          || isAdmin()
+        );
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'conversationId','doctorId','patientId','senderId','receiverId','text','createdAt'
+        ])
+        && request.resource.data.senderId == request.auth.uid
+        && request.resource.data.patientId is string
+        && request.resource.data.doctorId is string
+        && request.resource.data.conversationId == request.resource.data.doctorId + '_' + request.resource.data.patientId
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 4000
+        && request.resource.data.createdAt == request.time
+        && (
+          (request.auth.uid == request.resource.data.patientId
+            && isPatient(request.auth.uid)
+            && request.resource.data.receiverId == request.resource.data.doctorId
+            && isVerifiedDoctor(request.resource.data.doctorId)
+            && (activeRelationship(request.resource.data.doctorId, request.resource.data.patientId) || activeAccess(request.resource.data.doctorId, request.resource.data.patientId)))
+          ||
+          (request.auth.uid == request.resource.data.doctorId
+            && isVerifiedDoctor(request.auth.uid)
+            && (activeRelationship(request.resource.data.doctorId, request.resource.data.patientId) || activeAccess(request.resource.data.doctorId, request.resource.data.patientId)))
+        );
+
+      allow update, delete: if false;
+    }
+
+    // Minimal username directory. Never store email, phone, DOB, address or health data here.
+    // Patient entries are opt-in; verified doctor entries are published by an administrator.
+    match /publicUserDirectory/{username} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','username','usernameLower','displayName','displayNameLower','role','discoverable','createdAt','specialization','verificationStatus'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username == username
+        && request.resource.data.usernameLower == username
+        && username.matches('^[a-z0-9_]{3,24}$')
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 100
+        && request.resource.data.role == 'patient'
+        && request.resource.data.discoverable == true
+        && isPatient(request.auth.uid)
+        && !exists(/databases/$(database)/documents/publicUserDirectory/$(username));
+      allow update: if false;
+      allow delete: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && resource.data.role == 'patient';
+    }
+
+    // All other paths remain denied by default.
+  }
+}

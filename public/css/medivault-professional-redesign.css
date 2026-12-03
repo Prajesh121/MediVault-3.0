@@ -1,0 +1,196 @@
+/* MediVault 3.0 — Professional product redesign layer
+   Presentation-only overrides. Existing HTML, Firebase flows, APIs and app logic are retained. */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root{
+  --mv-ink:#172b3a;--mv-muted:#687d8f;--mv-bg:#f4f7fb;--mv-surface:#fff;
+  --mv-line:#e2e9f0;--mv-primary:#176b66;--mv-primary-dark:#105650;
+  --mv-primary-soft:#e8f4f1;--mv-lime:#c7f36b;--mv-shadow:0 12px 34px rgba(22,48,65,.07);
+  --mv-radius:18px;--mv-sidebar-width:264px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"DM Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;background:var(--mv-bg)!important;color:var(--mv-ink)!important}
+h1,h2,h3,h4,.brand,.sidebar-brand{font-family:Manrope,"DM Sans",sans-serif!important;letter-spacing:-.035em}
+h1{font-size:clamp(27px,3vw,36px)!important;font-weight:800!important;line-height:1.16!important}
+h2{font-weight:750!important}
+p{line-height:1.65}
+a{transition:color .16s ease,background .16s ease,border-color .16s ease}
+button,.btn,input,select,textarea{font-family:inherit}
+button,.btn{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+button:not(:disabled):hover,.btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(18,94,86,.13)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(23,107,102,.22)!important;outline-offset:2px}
+input,select,textarea{border-color:#d8e2e9!important;border-radius:12px!important;background:#fff!important;color:var(--mv-ink)!important}
+input:focus,select:focus,textarea:focus{border-color:#4b9b91!important;box-shadow:0 0 0 4px rgba(23,107,102,.09)!important}
+button.primary,.btn,.primary,.searchrow .btn,.composer .btn{background:var(--mv-primary)!important;border-color:var(--mv-primary)!important;color:#fff!important;border-radius:12px!important;font-weight:700!important}
+button.primary:hover,.btn:hover,.primary:hover{background:var(--mv-primary-dark)!important}
+.card,.panel,.stat-card,.metric-card,.section-card,.content-card,.dashboard-card,.record-card,.appointment-card,.tool-card,.profile-card{
+  border:1px solid var(--mv-line)!important;border-radius:var(--mv-radius)!important;background:var(--mv-surface)!important;box-shadow:var(--mv-shadow)!important
+}
+.notice,.info-banner,.alert-info{border-radius:13px!important}
+table{border-collapse:separate!important;border-spacing:0!important;width:100%}
+th{background:#f5f8fa!important;color:#63798b!important;font-size:11px!important;letter-spacing:.07em!important;text-transform:uppercase!important}
+td,th{padding:13px 15px!important;border-bottom:1px solid #eaf0f4!important}
+tr:last-child td{border-bottom:0!important}
+
+/* Unified fixed workspace navigation — prevents nested/flex scroll splitting */
+body:has(.sidebar) .sidebar,body:has(.mv-sidebar) .mv-sidebar{
+ position:fixed!important;inset:0 auto 0 0!important;width:var(--mv-sidebar-width)!important;min-width:var(--mv-sidebar-width)!important;max-width:var(--mv-sidebar-width)!important;
+ height:100dvh!important;max-height:100dvh!important;min-height:0!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
+ padding:22px 15px 16px!important;background:linear-gradient(165deg,#102f37 0%,#0b252e 100%)!important;
+ color:#d9e7e8!important;border:0!important;border-right:1px solid rgba(255,255,255,.08)!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;z-index:100!important;
+ scrollbar-width:thin;scrollbar-color:#49676b transparent
+}
+.sidebar::-webkit-scrollbar,.mv-sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb,.mv-sidebar::-webkit-scrollbar-thumb{background:#49676b;border-radius:10px}
+.sidebar .brand,.sidebar-brand,.mv-sidebar .brand{
+ display:block!important;color:#fff!important;font-size:25px!important;font-weight:850!important;line-height:1.2!important;
+ letter-spacing:-1.2px!important;margin:0 8px 27px!important;white-space:nowrap
+}
+.sidebar .brand span,.sidebar-brand span,.mv-sidebar .brand span{color:var(--mv-lime)!important}
+.sidebar .mini-profile,.sidebar .profile-mini,.sidebar .profile-card{
+ flex:0 0 auto!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;
+ border-radius:15px!important;padding:12px!important;margin:0 0 24px!important;color:#fff!important
+}
+.sidebar .nav-label,.mv-sidebar .nav-label{
+ flex:0 0 auto!important;margin:0 9px 12px!important;color:#91aaa9!important;font-size:10px!important;
+ font-weight:800!important;letter-spacing:1.45px!important;text-transform:uppercase!important
+}
+.sidebar .nav,.sidebar .sidebar-nav,.mv-sidebar .mv-nav{
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;gap:5px!important;
+ min-height:min-content!important;overflow:visible!important
+}
+.sidebar .nav a,.sidebar .sidebar-nav a,.mv-sidebar .mv-nav a{
+ display:flex!important;align-items:center!important;gap:10px!important;flex:0 0 auto!important;
+ min-height:45px!important;padding:11px 12px!important;margin:0!important;border:1px solid transparent!important;
+ border-radius:11px!important;background:transparent!important;color:#c3d5d7!important;
+ font-size:13px!important;font-weight:650!important;line-height:1.35!important;letter-spacing:0!important;
+ text-decoration:none!important;text-transform:none!important;white-space:normal!important
+}
+.sidebar .nav a:hover,.sidebar .sidebar-nav a:hover,.mv-sidebar .mv-nav a:hover,
+.sidebar .nav a.active,.sidebar .sidebar-nav a.active,.mv-sidebar .mv-nav a.active{
+ color:#d5fa7d!important;background:rgba(255,255,255,.09)!important;border-color:rgba(199,243,107,.16)!important
+}
+.sidebar .logout,.sidebar .sidebar-logout,.sidebar .sidebar-bottom,.mv-sidebar .logout,.mv-sidebar-logout{
+ flex:0 0 auto!important;position:sticky!important;bottom:0!important;margin-top:auto!important;padding-top:12px!important;
+ background:linear-gradient(180deg,rgba(11,37,46,0),#0b252e 20%)!important
+}
+.sidebar .logout,.sidebar .sidebar-logout,.mv-sidebar .logout,.mv-sidebar-logout button{
+ width:100%!important;min-height:46px!important;border:1px solid rgba(255,255,255,.2)!important;
+ border-radius:12px!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-weight:750!important
+}
+body:has(.sidebar) .main,body:has(.mv-sidebar) .main,body:has(.sidebar) .content{
+ margin-left:var(--mv-sidebar-width)!important;width:calc(100% - var(--mv-sidebar-width))!important;
+ max-width:none!important;min-width:0!important;padding:clamp(24px,3vw,42px)!important
+}
+body:has(.sidebar) .layout:has(> .sidebar),body:has(.sidebar) .layout:has(aside.sidebar){display:block!important}
+body:has(.sidebar) .layout:has(> .sidebar)>.main{margin-left:var(--mv-sidebar-width)!important}
+
+/* Dashboard and page headers */
+.page-header,.head,.dashboard-header,.topbar{border-radius:16px!important}
+.eyebrow,.section-label{font-size:10px!important;font-weight:800!important;letter-spacing:.13em!important;color:#71899a!important}
+.subtitle,.sub,.muted,.intro{color:var(--mv-muted)!important}
+.stat-card,.metric-card{padding:20px!important}
+.grid,.dashboard-grid,.stats-grid{gap:16px!important}
+hr{border:0!important;border-top:1px solid var(--mv-line)!important}
+
+/* Messaging — inbox-first, familiar two-pane conversation workspace */
+body:has(.searchbox) .main,body:has(.searchbox) .main:has(.layout){
+ height:100dvh!important;overflow:hidden!important;padding:25px clamp(18px,3vw,42px)!important
+}
+body:has(.searchbox) .head h1{font-size:31px!important;margin-bottom:5px!important}
+body:has(.searchbox) .notice{margin-top:13px!important;padding:12px 16px!important;background:#edf3fb!important;border:1px solid #e2eaf5!important;color:#5c718b!important;border-radius:12px!important}
+body:has(.searchbox) .layout{
+ display:grid!important;grid-template-columns:minmax(285px,350px) minmax(0,1fr)!important;gap:16px!important;
+ flex:1 1 auto!important;min-height:0!important;margin-top:17px!important
+}
+body:has(.searchbox) .panel{border:1px solid #e0e8ee!important;border-radius:18px!important;box-shadow:0 12px 34px rgba(22,48,65,.06)!important;background:#fff!important}
+body:has(.searchbox) .left{min-height:0!important}
+body:has(.searchbox) .searchbox{padding:16px!important;background:#fff!important;border-bottom:1px solid #edf1f4!important}
+body:has(.searchbox) .searchrow{gap:9px!important}
+body:has(.searchbox) .searchbox input{height:48px!important;border-radius:12px!important}
+body:has(.searchbox) .searchrow .btn{min-width:88px!important}
+body:has(.searchbox) .thread-label{padding:15px 16px 7px!important;font-size:10px!important;letter-spacing:.12em!important}
+body:has(.searchbox) .list{padding:6px 9px 14px!important}
+body:has(.searchbox) .thread{padding:13px!important;border-radius:12px!important;margin:2px 0!important}
+body:has(.searchbox) .thread.active,body:has(.searchbox) .thread:hover{background:#eaf4f1!important}
+body:has(.searchbox) .thread strong{font-size:14px!important;color:#1c3543!important}
+body:has(.searchbox) .right{min-width:0!important}
+body:has(.searchbox) .chathead{min-height:68px!important;padding:17px 21px!important;background:#fff!important;font-size:16px!important}
+body:has(.searchbox) .chat{padding:22px!important;gap:12px!important;background:#f7fafb!important}
+body:has(.searchbox) .bubble{max-width:min(72%,650px)!important;padding:12px 16px!important;border-radius:17px!important;background:#e8eef3!important;color:#233b49!important;box-shadow:0 2px 5px rgba(22,48,65,.035)!important}
+body:has(.searchbox) .bubble.mine{background:#176b66!important;color:#fff!important;border-bottom-right-radius:5px!important}
+body:has(.searchbox) .bubble:not(.mine){border-bottom-left-radius:5px!important}
+body:has(.searchbox) .composer{padding:14px 16px!important;background:#fff!important;border-top:1px solid #edf1f4!important;align-items:center!important}
+body:has(.searchbox) .composer input{height:50px!important;border-radius:14px!important;padding:13px 16px!important}
+body:has(.searchbox) .composer .btn{height:48px!important;min-width:88px!important}
+body:has(.searchbox) .empty{color:#8294a2!important}
+@media(max-width:1000px){
+ body:has(.sidebar) .sidebar,body:has(.mv-sidebar) .mv-sidebar{width:230px!important;min-width:230px!important;max-width:230px!important}
+ body:has(.sidebar) .main,body:has(.mv-sidebar) .main,body:has(.sidebar) .content{margin-left:230px!important;width:calc(100% - 230px)!important}
+ body:has(.searchbox) .layout{grid-template-columns:minmax(250px,310px) minmax(0,1fr)!important}
+}
+@media(max-width:760px){
+ body:has(.sidebar) .sidebar,body:has(.mv-sidebar) .mv-sidebar{position:relative!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;max-height:260px!important}
+ body:has(.sidebar) .main,body:has(.mv-sidebar) .main,body:has(.sidebar) .content{margin-left:0!important;width:100%!important;padding:20px 14px!important}
+ body:has(.searchbox) .main{height:auto!important;min-height:calc(100dvh - 260px)!important;overflow:visible!important}
+ body:has(.searchbox) .layout{grid-template-columns:1fr!important;min-height:850px!important}
+ body:has(.searchbox) .left{min-height:300px!important}
+ body:has(.searchbox) .right{min-height:500px!important}
+}
+
+
+/* MESSAGE SIDEBAR ROUTE FIX
+   The legacy messages page had a 900px breakpoint that converted the sidebar
+   into a full-width in-flow block. Keep the workspace shell stable until mobile. */
+@media (min-width:761px){
+  body:has(.mv-sidebar){overflow:hidden!important}
+  body:has(.mv-sidebar) .mv-sidebar{
+    position:fixed!important;inset:0 auto 0 0!important;
+    width:264px!important;min-width:264px!important;max-width:264px!important;
+    height:100vh!important;height:100dvh!important;max-height:100dvh!important;
+    display:flex!important;flex-direction:column!important;overflow-x:hidden!important;overflow-y:auto!important;
+  }
+  body:has(.mv-sidebar) .main{
+    position:relative!important;margin:0 0 0 264px!important;
+    width:calc(100% - 264px)!important;height:100vh!important;min-height:0!important;
+    overflow:hidden!important;display:flex!important;flex-direction:column!important;
+  }
+  body:has(.mv-sidebar) .layout{
+    display:grid!important;grid-template-columns:minmax(260px,350px) minmax(0,1fr)!important;
+    flex:1 1 auto!important;min-height:0!important;
+  }
+}
+@media (max-width:760px){
+  body:has(.mv-sidebar) .mv-sidebar{
+    position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;
+    max-width:none!important;height:auto!important;max-height:260px!important;
+  }
+  body:has(.mv-sidebar) .main{margin:0!important;width:100%!important;height:auto!important;min-height:calc(100dvh - 260px)!important;overflow:visible!important}
+}
+
+
+
+/* Restore the small navigation status dots on the Messages pages.
+   Use a pseudo-element so links keep their existing text and destinations. */
+body:has(.mv-sidebar) .mv-nav > a::before{
+  content:"";
+  display:inline-block;
+  flex:0 0 9px;
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:#5f8580;
+  margin:0 2px 0 1px;
+  box-shadow:none;
+}
+body:has(.mv-sidebar) .mv-nav > a.active::before,
+body:has(.mv-sidebar) .mv-nav > a[aria-current="page"]::before{
+  background:#c7f36b;
+  box-shadow:0 0 0 5px rgba(199,243,107,.16);
+}
+body:has(.mv-sidebar) .mv-nav > a:hover::before{
+  background:#c7f36b;
+}

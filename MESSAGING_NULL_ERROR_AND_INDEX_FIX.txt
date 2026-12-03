@@ -1,0 +1,27 @@
+MEDIVAULT 3.0 - MESSAGING NULL ERROR / HISTORY / REAL-TIME FIX
+
+What was corrected:
+1. Guarded missing DOM elements before assigning textContent, and show actionable errors.
+2. Conversation opening now validates the selected conversation and handles failures without leaving the chat stuck on a blank loading state.
+3. History is loaded through the authenticated server endpoint first.
+4. Firestore onSnapshot uses the doctorId + patientId + conversationId equality query required by the messaging security rules.
+5. Added the composite Firestore index required by that listener query.
+6. Sending no longer reloads the conversation list and accidentally disrupts the active chat listener.
+
+IMPORTANT:
+Deploy the new Firestore index once after extracting this project:
+  firebase deploy --only firestore:indexes --project medivault-bff40
+
+Wait for the index to finish building in Firebase Console > Firestore > Indexes before testing real-time updates.
+No Firestore rules change is included in this update.
+
+Then start:
+  .\Start-MediVault.ps1
+
+Test with one doctor and one patient who already have an accepted appointment:
+- Open the same conversation on both accounts.
+- Send a message from the doctor.
+- Confirm it appears on the patient's already-open chat.
+- Reply from the patient and confirm it appears on the doctor's chat.
+
+If the Firebase index is still building, history should still load through the authenticated server API, but real-time updates may show an index error until it is ready.

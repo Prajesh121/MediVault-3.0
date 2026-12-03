@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Doctor Copilot | MediVault</title><link rel="stylesheet" href="./css/medivault2.css">  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body><header class="top"><a class="brand" href="/">MediVault <small>2.0</small></a><nav id="roleNav"><a href="/login.html">Sign in</a></nav></header><main class="wrap"><p><a class="secondary" id="backDashboard" href="/login.html">← Back to dashboard</a></p><section class="hero"><div><p class="eyebrow">CLINICAL WORKFLOW SUPPORT</p><h1>Doctor Consultation Copilot</h1><p>Turn clinician-entered notes into a structured draft for review. The clinician remains responsible for every clinical decision.</p></div><div class="hero-chip">Draft only · Clinician approval required</div></section><section class="grid two"><article class="panel"><h2>Consultation notes</h2><form id="copilotForm"><label>Patient reference<input id="patientRef" maxlength="100" placeholder="Internal patient ID or initials"></label><label>Presenting concern<textarea id="concern" rows="3" required maxlength="3000"></textarea></label><label>Relevant history / findings<textarea id="findings" rows="4" maxlength="5000"></textarea></label><label>Clinician assessment<textarea id="assessment" rows="3" maxlength="3000"></textarea></label><label>Plan entered by clinician<textarea id="plan" rows="3" maxlength="3000"></textarea></label><button class="primary">Generate structured draft</button></form><p id="copilotStatus" class="status" role="status"></p></article><article class="panel"><h2>Structured consultation draft</h2><p class="muted">Review, correct and approve before placing anything in the official patient record.</p><div id="draft" class="result">Your draft will appear here.</div><button id="copyDraft" class="secondary">Copy draft</button></article></section><section class="panel"><h2>Clinical safety</h2><ul><li>This tool does not diagnose, prescribe or replace clinical judgement.</li><li>Do not enter identifiable patient information unless your organisation has approved this system and its data handling.</li><li>Never treat generated text as an approved prescription or clinical order.</li></ul></section></main><script type="module" src="./js/doctor-copilot.js"></script>
+<script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc,signOut} from './js/firebase.js';
+const roleRequired='doctor';
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));
+  const profile=snap.exists()?snap.data():null;
+  const role=profile?.role;
+  if(role!==roleRequired || (role==='doctor' && profile?.verificationStatus!=='verified')){
+   await signOut(auth); alert('This page is restricted to doctor accounts.');
+   location.replace('/login.html'); return;
+  }
+  const dashboard=role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html';
+  const back=document.getElementById('backDashboard'); if(back) back.href=dashboard;
+  const nav=document.getElementById('roleNav');
+  if(nav) nav.innerHTML=`<a href="${dashboard}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a><a href="/gis.html">GeoHealth</a>`;
+ }catch(e){console.error('Role check failed',e);location.replace('/login.html');}
+});
+</script>
+</body></html>

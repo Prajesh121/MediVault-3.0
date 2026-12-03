@@ -1,0 +1,18 @@
+MediVault 3.0 - Messaging History and Auto-Open Repair
+
+Fixes:
+- Automatically opens the most recent existing conversation after the conversation list loads.
+- Loads persisted conversation history through the authenticated Node API before attaching the Firestore real-time listener.
+- Keeps the API-loaded history while merging live Firestore updates, so legacy records without conversationId are not erased by an empty listener snapshot.
+- Server history endpoint now merges current conversationId records with legacy doctorId/patientId and senderId/receiverId records, filtering strictly to the authorized doctor-patient pair.
+- Supports older message text/timestamp field names where available.
+- Keeps real-time listener cleanup when switching conversations and on logout.
+
+No Firestore rules deployment is required by this code change. Existing authorization checks remain enforced by the server and Firestore rules.
+
+Validation performed:
+- Node.js syntax check for server/server.js
+- JavaScript module syntax checks extracted from patient-messages.html and doctor-messages.html
+- ZIP integrity check
+
+Live Firebase behaviour must still be tested in the user's environment.

@@ -1,0 +1,17 @@
+{
+  "name": "medivault-3-firebase-rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:rules": "vitest run firestore.rules.test.js",
+    "test:rules:watch": "vitest firestore.rules.test.js"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@grpc/grpc-js": "^1.14.7"
+  }
+}

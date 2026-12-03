@@ -1,0 +1,67 @@
+/* MediVault account experience — cohesive Profile + Settings refresh */
+:root{--account-ink:#142f38;--account-muted:#71858d;--account-line:#e3ecea;--account-surface:#fff;--account-soft:#f5f9f8;--account-accent:#087f75;--account-accent-soft:#e7f4f1;--account-shadow:0 18px 50px rgba(19,55,59,.07)}
+body:has(.profile-header),body:has(.profile-hero),body.mv-dedicated-settings{background:#f3f7f6!important;color:var(--account-ink)!important;font-family:Inter,"Segoe UI",sans-serif!important}
+/* Stable page frame */
+body:has(.profile-header) .main,body:has(.profile-hero) .main{min-width:0}
+body:has(.profile-header) .content,body:has(.profile-hero) .content{width:min(1120px,100%);max-width:1120px!important;margin:0 auto!important;padding:42px clamp(20px,4vw,54px) 64px!important}
+body:has(.profile-header) .content>h1,body:has(.profile-hero) .page-intro h2{font-size:clamp(30px,3.5vw,42px)!important;line-height:1.12!important;letter-spacing:-.045em!important;color:var(--account-ink)!important;margin:8px 0 10px!important;font-weight:800!important}
+body:has(.profile-header) .content>.subtitle,body:has(.profile-hero) .page-intro p{font-size:15px!important;color:var(--account-muted)!important;line-height:1.7!important;max-width:680px}
+body:has(.profile-header) .eyebrow,body:has(.profile-hero) .eyebrow{color:#548079!important;font-size:10px!important;letter-spacing:.16em!important;font-weight:800!important}
+/* Profile hero */
+.profile-header,.profile-hero{position:relative!important;display:flex!important;align-items:center!important;gap:24px!important;padding:30px!important;margin:28px 0!important;border:1px solid #dce9e5!important;border-radius:24px!important;background:linear-gradient(115deg,#fff 0%,#f4faf8 100%)!important;box-shadow:var(--account-shadow)!important;overflow:hidden}
+.profile-header:after,.profile-hero:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-72px;top:-105px;background:rgba(8,127,117,.055);pointer-events:none}
+.profile-header .avatar,.profile-hero .hero-avatar{width:92px!important;height:92px!important;flex:0 0 92px!important;border-radius:26px!important;background:linear-gradient(145deg,#0b8b7d,#075d59)!important;color:#fff!important;font-size:32px!important;font-weight:800!important;box-shadow:0 10px 24px rgba(8,127,117,.18)!important}
+.profile-header h2,.profile-hero h2{font-size:25px!important;letter-spacing:-.035em!important;color:var(--account-ink)!important;margin:0 0 5px!important}
+.profile-header p,.profile-hero p{color:var(--account-muted)!important;margin:0!important}
+.profile-header .badge,.account-badge{display:inline-flex!important;align-items:center!important;gap:7px!important;background:var(--account-accent-soft)!important;color:#087267!important;border-radius:999px!important;padding:7px 12px!important;font-size:12px!important;font-weight:750!important}
+/* Profile data card */
+body:has(.profile-header) .panel,body:has(.profile-hero) .information-grid{background:#fff!important;border:1px solid var(--account-line)!important;border-radius:22px!important;box-shadow:var(--account-shadow)!important}
+body:has(.profile-header) .panel{padding:clamp(22px,3vw,34px)!important;margin:22px 0!important}
+.profile-section-header{align-items:flex-start!important;margin-bottom:26px!important}
+.profile-section-header h2,.section-heading{font-size:20px!important;letter-spacing:-.025em!important;color:var(--account-ink)!important}
+.form-grid,.information-grid{gap:14px!important}
+.profile-value,.info-card{background:#f8fbfa!important;border:1px solid #e6efec!important;border-radius:14px!important;min-height:54px!important}
+.profile-value{padding:14px 16px!important;color:#24434a!important}
+.info-card{padding:18px!important;box-shadow:none!important}
+.info-label{font-size:10px!important;letter-spacing:.12em!important;color:#81949a!important;font-weight:800!important}
+.info-value{font-size:15px!important;color:var(--account-ink)!important;font-weight:700!important;overflow-wrap:anywhere}
+input,select,textarea{border:1px solid #dbe7e4!important;border-radius:12px!important;background:#fbfdfc!important;min-height:48px;color:var(--account-ink)!important}
+input:focus,select:focus,textarea:focus{border-color:#0b9184!important;box-shadow:0 0 0 4px rgba(8,127,117,.11)!important;outline:0!important}
+.btn,.mv-btn{border-radius:12px!important;font-weight:750!important;min-height:44px!important;transition:transform .15s ease,box-shadow .15s ease,background .15s ease!important}
+.btn.primary,.mv-btn-primary{background:#087f75!important;border-color:#087f75!important;color:#fff!important;box-shadow:0 8px 18px rgba(8,127,117,.14)!important}
+.btn:hover,.mv-btn:hover{transform:translateY(-1px)}
+/* Settings: replace the broken two-column/offset heading with a clean settings centre */
+body.mv-dedicated-settings .main{min-width:0!important}
+body.mv-dedicated-settings .content{width:min(1080px,100%)!important;max-width:1080px!important;margin:0 auto!important;padding:clamp(22px,4vw,54px)!important}
+body.mv-dedicated-settings .mv-settings-panel{display:block!important;width:100%!important;max-width:100%!important;margin:0 auto 42px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+body.mv-dedicated-settings .mv-settings-heading{display:block!important;width:100%!important;max-width:100%!important;margin:0 0 26px!important;padding:0!important;float:none!important;text-align:left!important}
+body.mv-dedicated-settings .mv-settings-heading>div{display:block!important;width:100%!important;max-width:760px!important;margin:0!important;text-align:left!important}
+body.mv-dedicated-settings .mv-settings-heading:before{display:block!important;margin:0 0 10px!important;color:#548079!important;font-size:10px!important;font-weight:850!important;letter-spacing:.17em!important}
+body.mv-dedicated-settings .mv-settings-heading h2{font-size:clamp(34px,4vw,46px)!important;line-height:1.08!important;letter-spacing:-.05em!important;color:var(--account-ink)!important;margin:0 0 10px!important;font-weight:820!important}
+body.mv-dedicated-settings .mv-settings-heading p{font-size:15px!important;line-height:1.7!important;color:var(--account-muted)!important;margin:0!important;max-width:620px!important}
+body.mv-dedicated-settings .mv-settings-group{display:block!important;width:100%!important;margin:18px 0!important;padding:24px clamp(18px,3vw,30px)!important;background:#fff!important;border:1px solid var(--account-line)!important;border-radius:20px!important;box-shadow:var(--account-shadow)!important}
+body.mv-dedicated-settings .mv-settings-group h3{font-size:16px!important;font-weight:800!important;color:var(--account-ink)!important;margin:0 0 6px!important;padding:0 0 15px!important;border-bottom:1px solid #edf2f0!important;letter-spacing:-.01em!important}
+body.mv-dedicated-settings .mv-setting-row{display:grid!important;grid-template-columns:minmax(210px,.85fr) minmax(300px,1.15fr)!important;align-items:center!important;gap:26px!important;padding:20px 0!important;border-bottom:1px solid #edf2f0!important}
+body.mv-dedicated-settings .mv-setting-row:last-child{border-bottom:0!important}
+body.mv-dedicated-settings .mv-setting-row>div:first-child{min-width:0!important}
+body.mv-dedicated-settings .mv-setting-row strong{display:block!important;color:var(--account-ink)!important;font-size:14px!important;font-weight:780!important}
+body.mv-dedicated-settings .mv-setting-row p{font-size:13px!important;line-height:1.6!important;color:var(--account-muted)!important;margin:5px 0 0!important;max-width:440px!important}
+body.mv-dedicated-settings .mv-password-fields,body.mv-dedicated-settings .mv-delete-fields{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;justify-content:stretch!important;min-width:0!important}
+body.mv-dedicated-settings .mv-password-fields input,body.mv-dedicated-settings .mv-delete-fields input{width:100%!important;max-width:none!important;min-width:0!important}
+body.mv-dedicated-settings .mv-password-fields button,body.mv-dedicated-settings .mv-delete-fields button{grid-column:1/-1;justify-self:end}
+body.mv-dedicated-settings .mv-setting-row>select,body.mv-dedicated-settings .mv-setting-row>input{width:100%!important;max-width:none!important;min-width:0!important}
+body.mv-dedicated-settings .mv-toggle-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:20px!important;padding:17px 0!important;border-bottom:1px solid #edf2f0!important}
+body.mv-dedicated-settings .mv-toggle-row:last-child{border-bottom:0!important}
+body.mv-dedicated-settings .mv-toggle-row strong{font-size:14px!important}
+body.mv-dedicated-settings .mv-toggle-row small{font-size:12px!important;color:var(--account-muted)!important;margin-top:5px!important}
+body.mv-dedicated-settings .mv-toggle-row input{width:20px!important;height:20px!important;accent-color:#087f75!important;flex:0 0 auto}
+body.mv-dedicated-settings .mv-danger-row{background:#fff9f8!important;border:1px solid #f5dfdc!important;border-radius:15px!important;padding:18px!important;margin:12px 0 0!important}
+body.mv-dedicated-settings .mv-btn{white-space:normal!important}
+body.mv-dedicated-settings .mv-btn-warning{background:#fff7e9!important;color:#875b13!important;border-color:#f1dfbd!important}
+body.mv-dedicated-settings .mv-btn-danger{background:#fff0ef!important;color:#ae2b24!important;border-color:#efcfcc!important}
+body.mv-dedicated-settings .mv-settings-status{margin:16px 0 0!important;border-radius:12px!important;padding:14px 16px!important}
+body.mv-dedicated-settings .footer,body.mv-dedicated-settings .footer-note{display:block!important;color:#87979a!important;text-align:center!important;padding:20px 0!important}
+/* Sidebar active state should stay consistent on account pages */
+.sidebar .nav a.active,.sidebar .nav-link.active{background:rgba(8,127,117,.11)!important;color:#087f75!important;border:1px solid rgba(8,127,117,.15)!important}
+@media(max-width:850px){body.mv-dedicated-settings .mv-setting-row{grid-template-columns:1fr!important;gap:12px!important}body.mv-dedicated-settings .mv-password-fields{grid-template-columns:1fr!important}body.mv-dedicated-settings .mv-password-fields button{grid-column:auto;justify-self:stretch}body.mv-dedicated-settings .mv-delete-fields{grid-template-columns:1fr!important}body.mv-dedicated-settings .mv-delete-fields button{grid-column:auto;justify-self:stretch}}
+@media(max-width:650px){body:has(.profile-header) .content,body:has(.profile-hero) .content,body.mv-dedicated-settings .content{padding:22px 16px 42px!important}.profile-header,.profile-hero{align-items:flex-start!important;padding:22px!important;gap:16px!important}.profile-header .avatar,.profile-hero .hero-avatar{width:70px!important;height:70px!important;flex-basis:70px!important;border-radius:20px!important}.form-grid,.information-grid{grid-template-columns:1fr!important}.profile-section-header{flex-direction:column!important;align-items:stretch!important}.profile-section-header .btn{width:100%}}

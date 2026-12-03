@@ -1,0 +1,812 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor AI Assistant | MediVault</title>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f4f7fb;
+      --text: #172033;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    a { text-decoration: none; }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 252px;
+      padding: 27px 18px 20px;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    .sidebar-brand {
+      display: block;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -1.3px;
+      margin: 0 0 30px 10px;
+      color: #172b4d;
+    }
+
+    .sidebar-brand span { color: var(--primary); }
+
+    .profile-mini {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 12px;
+      margin-bottom: 25px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #f6f8fd;
+    }
+
+    .sidebar-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, #4385ff, #2454d6);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .profile-mini strong,
+    .profile-mini small { display: block; }
+
+    .profile-mini strong { font-size: 13px; }
+
+    .profile-mini small {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-label {
+      margin: 0 10px 10px;
+      color: #96a5bd;
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      font-weight: 800;
+    }
+
+    .sidebar-nav { display: grid; gap: 5px; }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 13px;
+      border-radius: 11px;
+      color: #5e7291;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background .2s, color .2s;
+    }
+
+    .sidebar-nav a:hover,
+    .sidebar-nav a.active {
+      background: #eaf1ff;
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      width: 21px;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 25px;
+    }
+
+    .privacy-note {
+      padding: 13px;
+      margin-bottom: 15px;
+      background: #f4faf8;
+      border: 1px solid #dcefe8;
+      border-radius: 13px;
+    }
+
+    .privacy-note strong { font-size: 11px; }
+
+    .privacy-note p {
+      margin: 7px 0 0;
+      color: #67887f;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .sidebar-logout {
+      display: block;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      color: #607493;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Main workspace */
+    .workspace {
+      margin-left: 252px;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      min-height: 70px;
+      padding: 0 24px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 750;
+      color: var(--primary);
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .back-link:hover { color: var(--primary); }
+
+    .page {
+      max-width: 1100px;
+      margin: 28px auto;
+      padding: 0 24px 30px;
+    }
+
+    .heading { margin-bottom: 20px; }
+
+    .heading h1 {
+      font-size: clamp(24px, 4vw, 32px);
+      margin: 0 0 8px;
+    }
+
+    .heading p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .chat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, .05);
+    }
+
+    .chat-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: #dbeafe;
+      color: var(--primary-dark);
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .chat-header h2 {
+      margin: 0 0 5px;
+      font-size: 16px;
+    }
+
+    .status {
+      color: #15803d;
+      font-size: 13px;
+    }
+
+    .status::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      background: #22c55e;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .messages {
+      height: min(58vh, 560px);
+      min-height: 300px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+
+    .message { max-width: 88%; min-width: 0; }
+    .message.assistant { align-self: flex-start; }
+    .message.user { align-self: flex-end; }
+
+    .message-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 7px 4px;
+      font-weight: 650;
+    }
+
+    .bubble {
+      padding: 13px 16px;
+      border-radius: 15px;
+      line-height: 1.7;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .assistant .bubble {
+      background: #f1f5f9;
+      border: 1px solid #e8edf4;
+      border-top-left-radius: 5px;
+    }
+
+    .user .bubble {
+      background: var(--primary);
+      color: #fff;
+      border-top-right-radius: 5px;
+    }
+
+    .composer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .suggestions-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--text);
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .suggestion {
+      min-height: 36px;
+      padding: 9px 12px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .suggestion:hover { background: #dbeafe; }
+
+    .suggestion:focus-visible,
+    .send-button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .suggestion:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .composer form {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    textarea {
+      flex: 1;
+      min-width: 0;
+      resize: vertical;
+      min-height: 48px;
+      max-height: 140px;
+      padding: 13px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+    }
+
+    .send-button {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 20px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 650;
+      cursor: pointer;
+      min-height: 48px;
+    }
+
+    .send-button:hover { background: var(--primary-dark); }
+
+    .send-button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .disclaimer {
+      margin: 14px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .sources {
+      margin-top: 12px;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sources strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .source-item {
+      padding: 7px 0;
+      border-top: 1px solid #f1f5f9;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .error { color: #b91c1c; }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 220px; padding: 20px 12px; }
+      .workspace { margin-left: 220px; }
+      .page { padding: 0 16px 24px; }
+    }
+
+    @media (max-width: 650px) {
+      .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        inset: auto;
+        padding: 14px;
+      }
+
+      .sidebar-brand {
+        margin: 0 0 12px 4px;
+        font-size: 23px;
+      }
+
+      .profile-mini, .privacy-note { display: none; }
+      .sidebar-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sidebar-bottom { padding-top: 12px; }
+      .workspace { margin-left: 0; }
+
+      .topbar { padding: 0 16px; min-height: 62px; }
+      .brand { font-size: 19px; }
+      .page { margin: 20px auto; padding: 0 10px 24px; }
+
+      .messages { height: 55vh; min-height: 280px; padding: 15px; }
+      .message { max-width: 96%; }
+      .composer { padding: 12px; }
+      .composer form { gap: 8px; }
+      .send-button { padding: 12px 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .messages { scroll-behavior: auto; }
+    }
+  </style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <aside class="sidebar">
+    <a class="sidebar-brand" href="/doctor-dashboard.html">
+      Medi<span>Vault</span>
+    </a>
+
+    <div class="profile-mini">
+      <div class="sidebar-avatar">D</div>
+      <div>
+        <strong>Doctor account</strong>
+        <small>Doctor workspace</small>
+      </div>
+    </div>
+
+    <p class="nav-label">DOCTOR WORKSPACE</p>
+
+    <nav class="sidebar-nav" aria-label="Doctor navigation">
+      <a href="/doctor-dashboard.html">
+        <span class="nav-icon">⌂</span> Dashboard
+      </a>
+      <a href="/doctor-records.html">
+        <span class="nav-icon">▣</span> Medical Records
+      </a>
+      <a href="/doctor-patients.html">
+        <span class="nav-icon">♙</span> My Patients
+      </a>
+      <a href="/doctor-appointments.html">
+        <span class="nav-icon">▦</span> Appointments
+      </a>
+      <a href="/doctor-prescriptions.html">
+        <span class="nav-icon">✚</span> Prescriptions
+      </a>
+      <a href="/doctor-messages.html">
+        <span class="nav-icon">✉</span> Messages
+      </a>
+      <a class="active" href="/doctor-assistant.html" aria-current="page">
+        <span class="nav-icon">✧</span> AI Health Assistant
+      </a>
+      <a href="/doctor-profile.html">
+        <span class="nav-icon">◉</span> Profile
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="privacy-note">
+        <strong>🔒 Patient privacy matters</strong>
+        <p>
+          Only access patient records for whom you have an active
+          authorisation.
+        </p>
+      </div>
+      <a class="sidebar-logout" href="/login.html">↪ Log out</a>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <a class="brand" href="/doctor-dashboard.html">MediVault</a>
+      <a class="back-link" href="/doctor-dashboard.html">← Dashboard</a>
+    </header>
+
+    <main class="page">
+      <section class="heading">
+        <h1>How can I help you today?</h1>
+        <p>
+          Explore biomedical literature, clinical evidence, and research findings.
+        </p>
+      </section>
+
+      <section class="chat-card">
+        <div class="chat-header">
+          <div class="avatar" aria-hidden="true">M</div>
+          <div>
+            <h2>MediVault AI Assistant</h2>
+            <div class="status" id="statusText">Ready to assist</div>
+          </div>
+        </div>
+
+        <div
+          class="messages"
+          id="messages"
+          role="log"
+          aria-live="polite"
+          aria-label="Conversation"
+        >
+          <div class="message assistant">
+            <div class="message-label">MediVault Assistant</div>
+            <div class="bubble">Welcome. Select a research prompt below or enter your own clinical or biomedical question.
+
+I can summarize available research records and discuss findings, limitations, and uncertainties. Please verify clinical decisions against current guidelines and patient-specific assessment.</div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <p class="suggestions-title">Explore medical research</p>
+
+          <div class="suggestions" id="suggestions">
+            <button type="button" class="suggestion"
+              data-question="Summarize the available biomedical research on [condition], including key findings and limitations.">
+              Literature Review
+            </button>
+
+            <button type="button" class="suggestion"
+              data-question="Summarize the research evidence supporting treatment approaches for [condition]. Distinguish strong evidence from uncertainty.">
+              Clinical Evidence
+            </button>
+
+            <button type="button" class="suggestion"
+              data-question="Summarize research on differential diagnoses for [presenting symptoms], including relevant evidence and limitations.">
+              Differential Diagnosis Research
+            </button>
+
+            <button type="button" class="suggestion"
+              data-question="Explain how to evaluate clinical trials related to [treatment or condition], including study design, outcomes, and limitations.">
+              Clinical Trials
+            </button>
+
+            <button type="button" class="suggestion"
+              data-question="Identify limitations, uncertainties, and evidence gaps in research about [clinical question].">
+              Evidence Limitations
+            </button>
+
+            <button type="button" class="suggestion"
+              data-question="Review the available biomedical evidence for this research question: [enter research question]. State if the retrieved evidence is insufficient.">
+              Research Question
+            </button>
+          </div>
+
+          <form id="chatForm">
+            <textarea
+              id="questionInput"
+              placeholder="Enter a medical or research question..."
+              aria-label="Your medical or research question"
+              rows="1"
+              required
+            ></textarea>
+            <button class="send-button" id="sendButton" type="submit">
+              Send
+            </button>
+          </form>
+
+          <p class="disclaimer">
+            Responses are informational and do not replace professional clinical
+            judgment. Retrieved research may be incomplete or not directly applicable.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/chat";
+
+    const messages = document.getElementById("messages");
+    const chatForm = document.getElementById("chatForm");
+    const questionInput = document.getElementById("questionInput");
+    const sendButton = document.getElementById("sendButton");
+    const statusText = document.getElementById("statusText");
+    const suggestionButtons = document.querySelectorAll(".suggestion");
+
+    function scrollToLatest() {
+      requestAnimationFrame(() => {
+        messages.scrollTo({
+          top: messages.scrollHeight,
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches ? "auto" : "smooth"
+        });
+      });
+    }
+
+    function addMessage(text, type) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "message " + type;
+
+      const label = document.createElement("div");
+      label.className = "message-label";
+      label.textContent =
+        type === "user" ? "You" : "MediVault Assistant";
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+
+      wrapper.append(label, bubble);
+      messages.appendChild(wrapper);
+      scrollToLatest();
+
+      return wrapper;
+    }
+
+    function addSources(sources) {
+      if (!Array.isArray(sources) || sources.length === 0) return;
+
+      const container = document.createElement("div");
+      container.className = "sources";
+
+      const heading = document.createElement("strong");
+      heading.textContent = "Related research records";
+      container.appendChild(heading);
+
+      sources.forEach((source) => {
+        const item = document.createElement("div");
+        item.className = "source-item";
+
+        if (typeof source === "string") {
+          item.textContent = source;
+        } else {
+          const researchQuestion =
+            source.question || source.title || source.name || "Research question not supplied";
+          const publicationYear = source.year ? ` (${source.year})` : "";
+          const recordId = source.record_id ? ` | PubMedQA ID: ${source.record_id}` : "";
+
+          item.textContent =
+            researchQuestion + publicationYear + recordId;
+        }
+
+        container.appendChild(item);
+      });
+
+      messages.appendChild(container);
+      scrollToLatest();
+    }
+
+    function setBusy(busy) {
+      sendButton.disabled = busy;
+      questionInput.disabled = busy;
+
+      suggestionButtons.forEach((button) => {
+        button.disabled = busy;
+      });
+
+      statusText.textContent = busy ? "Researching..." : "Ready to assist";
+    }
+
+    async function sendQuestion(question) {
+      const cleanQuestion = question.trim();
+      if (!cleanQuestion) return;
+
+      addMessage(cleanQuestion, "user");
+      questionInput.value = "";
+      setBusy(true);
+
+      const loadingMessage = addMessage("Preparing a response...", "assistant");
+      let answerBubble = null;
+      let answerText = "";
+      let finalMetadata = {};
+
+      try {
+        const response = await fetch("http://127.0.0.1:8000/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
+          body: JSON.stringify({ question: cleanQuestion, mode: "doctor" })
+        });
+
+        if (!response.ok) {
+          const errorBody = await response.json().catch(() => ({}));
+          throw new Error(errorBody.detail || `Server returned HTTP ${response.status}`);
+        }
+        if (!response.body) throw new Error("Streaming is not supported by this browser response.");
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split("\n\n");
+          buffer = events.pop() || "";
+
+          for (const rawEvent of events) {
+            const dataLine = rawEvent.split("\n").find(line => line.startsWith("data: "));
+            if (!dataLine) continue;
+            const payload = JSON.parse(dataLine.slice(6));
+
+            if (payload.type === "token") {
+              if (!answerBubble) {
+                loadingMessage.remove();
+                const wrapper = addMessage("", "assistant");
+                answerBubble = wrapper.querySelector(".bubble");
+              }
+              answerText += payload.content || "";
+              answerBubble.textContent = answerText;
+              scrollToLatest();
+              statusText.textContent = "Generating response...";
+            } else if (payload.type === "final") {
+              finalMetadata = payload;
+              if (typeof payload.answer === "string") {
+                answerText = payload.answer;
+              }
+            } else if (payload.type === "error") {
+              throw new Error(payload.detail || "AI generation failed.");
+            }
+          }
+        }
+
+        if (!answerBubble && answerText) {
+          loadingMessage.remove();
+          const wrapper = addMessage(answerText, "assistant");
+          answerBubble = wrapper.querySelector(".bubble");
+        } else if (!answerBubble && finalMetadata.answer) {
+          loadingMessage.remove();
+          addMessage(finalMetadata.answer, "assistant");
+        } else if (!answerBubble) {
+          loadingMessage.remove();
+          addMessage("The AI service returned no answer.", "assistant");
+        }
+
+        addSources(finalMetadata.sources || []);
+        if (finalMetadata.possible_emergency === true) addEmergencyNotice();
+      } catch (error) {
+        loadingMessage.remove();
+        console.error("AI assistant streaming request failed:", error);
+        addMessage("I couldn't complete the AI request. Details: " + error.message, "assistant");
+      } finally {
+        setBusy(false);
+        questionInput.focus();
+      }
+    }
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendQuestion(questionInput.value);
+    });
+
+    suggestionButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        sendQuestion(button.dataset.question || button.textContent.trim());
+      });
+    });
+
+    questionInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        chatForm.requestSubmit();
+      }
+    });
+  </script>
+
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>

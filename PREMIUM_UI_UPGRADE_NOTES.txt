@@ -1,0 +1,7 @@
+MediVault 3.0 Premium UI layer
+
+This update adds a consistent premium clinical visual system across all public HTML pages and gives both patient and doctor profile pages a redesigned identity hero, more refined information cards, settings groups, controls, and responsive spacing.
+
+No JavaScript application logic, Firebase configuration, Firestore rules, API routes, account settings handlers, or role/authorization checks were intentionally changed. The new stylesheet is public/css/medivault-premium-system.css and is loaded after existing stylesheets on all public HTML pages.
+
+The design uses DM Sans and Manrope via Google Fonts with system-font fallbacks. Internet access is only needed to fetch the optional web fonts; all other styling is local.

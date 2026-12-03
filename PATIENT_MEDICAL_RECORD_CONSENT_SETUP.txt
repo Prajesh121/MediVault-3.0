@@ -1,0 +1,37 @@
+MEDIVAULT 3.0 — PATIENT-CONTROLLED MEDICAL RECORD CONSENT
+
+WHAT CHANGED
+- Appointment acceptance continues to enable doctor/patient messaging.
+- Appointment acceptance does NOT grant medical-record access.
+- The patient can open Medical Records and use the new "Doctor medical-record access" section.
+- Only verified doctors with an active accepted-appointment relationship appear.
+- The patient explicitly grants or revokes record access.
+- The trusted Express server writes the doctorPatientAccess grant. Patients cannot grant access to unrelated doctors.
+- The doctor's My Patients page reflects the grant after refreshing. View / edit records becomes enabled only when accessActive is true.
+
+INSTALL
+1. Stop MediVault.
+2. Extract this complete ZIP into a new folder (or replace the prior project after backing it up).
+3. Preserve your own credentials file at credentials/medivault-service-account.json. Do not share it.
+4. Ensure GOOGLE_APPLICATION_CREDENTIALS points to that file and GOOGLE_CLOUD_PROJECT / GCLOUD_PROJECT are medivault-bff40 in the terminal used to start the server.
+5. Run .\Start-MediVault.ps1.
+6. Hard-refresh both browser sessions (Ctrl+Shift+R).
+
+NO FIRESTORE RULES DEPLOYMENT IS REQUIRED FOR THE CONSENT WRITE:
+The patient-facing grant/revoke requests go through the authenticated Express server using Firebase Admin SDK. Existing Firestore medicalRecords rules continue to enforce active doctorPatientAccess for doctor read/create/update.
+
+TEST
+1. Sign in as a patient who has an accepted/completed appointment with a verified doctor.
+2. Open Medical Records.
+3. Find "Doctor medical-record access".
+4. Click "Grant record access" for that doctor.
+5. Sign in as that doctor and refresh My Patients.
+6. Confirm "Record access active" appears and View / edit records is enabled.
+7. Return to patient account and click "Revoke access".
+8. Refresh the doctor page. Confirm access is no longer active and medical-record operations are denied.
+
+SECURITY NOTES
+- This does not make appointment completion grant medical-record access.
+- Consent is specific to one doctor-patient pair.
+- Revoking consent sets active=false; the old grant is not silently reactivated by appointment backfill.
+- This project is a prototype. Before production use, add a formal consent audit log, consent text/version review, and independent security testing.

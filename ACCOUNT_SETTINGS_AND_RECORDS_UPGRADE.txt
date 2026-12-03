@@ -1,0 +1,39 @@
+MEDIVAULT 3.0 — MEDICAL RECORDS UI + ACCOUNT SETTINGS
+=====================================================
+
+Included:
+- Refined patient and doctor Medical Records page styling.
+- Profile Settings section for both patients and doctors.
+- Change password with Firebase reauthentication.
+- Privacy preference controls (profile discoverability and notifications).
+- Sign out all devices (revokes Firebase refresh tokens).
+- Temporary account deactivation with sign-in reactivation flow.
+- Permanent account deletion with recent password reauthentication and explicit typed confirmation.
+
+INSTALL
+-------
+1. Stop MediVault.
+2. Extract this complete project ZIP into a new folder.
+3. Keep your own Firebase service-account JSON in:
+   credentials/medivault-service-account.json
+   (Do not share or commit this file.)
+4. Ensure GOOGLE_APPLICATION_CREDENTIALS, GOOGLE_CLOUD_PROJECT and GCLOUD_PROJECT
+   are set as in your existing setup, then run Start-MediVault.ps1.
+5. Hard refresh the browser with Ctrl+Shift+R.
+
+SECURITY / DATA RETENTION
+------------------------
+- Password changes are handled by Firebase Authentication and require the current password.
+- Sensitive account actions require recent reauthentication (within five minutes).
+- Temporary deactivation marks the user profile temporarily_deactivated, revokes
+  refresh tokens and signs out. On the next successful sign-in, the login page
+  asks the user to reactivate. Note: existing Firestore security rules and
+  already-open browser sessions should be reviewed before production deployment;
+  this feature is not a substitute for a complete server-side access suspension.
+- Permanent deletion removes the Firebase Authentication identity and the
+  users/{uid} profile, and writes a minimal accountDeletionAudit record.
+  Official clinical records are deliberately NOT cascade-deleted. Healthcare
+  records may be subject to retention requirements; define and implement the
+  applicable legal retention/anonymisation policy before production use.
+- Admin accounts are excluded from self-service deactivation/deletion.
+- This is a project implementation, not a legal compliance certification.

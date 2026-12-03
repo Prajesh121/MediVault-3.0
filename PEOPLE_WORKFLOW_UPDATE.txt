@@ -1,0 +1,15 @@
+MediVault 3.0 - Patient workflow and messaging update
+
+Changes:
+- Removed People Directory from patient and doctor sidebars.
+- My Patients lists patients from completed appointments and active doctor-patient authorizations.
+- Medical record actions are enabled only when active authorization exists. Existing doctor-records.html create/edit functionality is reused.
+- Both message pages support exact username or email lookup and conversation start.
+- Server verifies Firebase ID tokens, role, doctor verification and active doctorPatientAccess before exposing identities or messages.
+
+IMPORTANT FIREBASE DEPLOYMENT:
+The new API routes use Firebase Admin SDK and do not require Firestore rules changes. Existing Firestore rules remain the enforcement layer for direct client-side medical record operations. Keep active authorization documents in doctorPatientAccess/{doctorId}_{patientId}.
+
+Install: back up project, extract ZIP, restore credentials/medivault-service-account.json, then run Start-MediVault.ps1.
+
+This package has source-level checks only. Test with two controlled test accounts before production use.

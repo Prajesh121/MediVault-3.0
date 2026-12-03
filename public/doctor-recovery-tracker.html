@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient Recovery Review | MediVault</title>
+<link rel="stylesheet" href="./css/medivault2.css">
+<style>
+.recovery-row{border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin:12px 0;background:#fff}
+.row-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.row-meta{color:#64748b;font-size:13px;margin:8px 0}
+.review-fields{display:grid;gap:10px;margin-top:12px}
+.review-fields label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.review-fields textarea,.review-fields select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+.small-muted{font-size:12px;color:#64748b}
+</style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/doctor-dashboard.html">MediVault <small>Doctor workspace</small></a>
+<nav><a href="/doctor-dashboard.html">← Doctor dashboard</a><a href="/doctor-patients.html">My Patients</a></nav></header>
+<main class="wrap">
+<p><a class="secondary" href="/doctor-patients.html">← Back to My Patients</a></p>
+<section class="hero"><div><p class="eyebrow">CLINICIAN FOLLOW-UP</p><h1>Patient Recovery Tracker</h1>
+<p>Review patient-submitted check-ins and add clinician feedback or follow-up plans. Patient-entered check-ins remain unchanged.</p></div><div class="hero-chip">Authorised doctor access only</div></section>
+<section class="panel">
+<h2 id="patientTitle">Loading patient…</h2><p class="small-muted" id="accessStatus" role="status">Verifying doctor and patient authorisation…</p>
+<div id="recoveryEntries"><p class="muted">Loading recovery updates…</p></div>
+</section>
+<section class="notice"><strong>Privacy and clinical safety:</strong> Only review patients for whom your verified doctor account has an active access authorisation. This page does not provide emergency monitoring. Record concise, appropriate clinical feedback and follow-up instructions.</section>
+</main>
+<script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc,collection,getDocs,query,orderBy,updateDoc,serverTimestamp,signOut} from './js/firebase.js';
+const $=id=>document.getElementById(id);
+const patientId=new URLSearchParams(location.search).get('patientId');
+let doctorId=null, patientName='Patient';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function message(t){$('accessStatus').textContent=t;}
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ doctorId=user.uid;
+ try{
+  const ds=await getDoc(doc(db,'users',doctorId));
+  if(!ds.exists()||ds.data().role!=='doctor'||ds.data().verificationStatus!=='verified'){
+   await signOut(auth);location.replace('/login.html');return;
+  }
+  if(!patientId){message('No patient selected. Open this page from My Patients after verifying patient access.');$('recoveryEntries').innerHTML='<p class="muted">Return to My Patients and select an authorised patient.</p>';return;}
+  const accessId=doctorId+'_'+patientId;
+  const accessSnap=await getDoc(doc(db,'doctorPatientAccess',accessId));
+  if(!accessSnap.exists()){throw new Error('No patient authorisation exists for this doctor.');}
+  const access=accessSnap.data();
+  if(access.doctorId!==doctorId||access.patientId!==patientId||access.active!==true)throw new Error('Patient authorisation is inactive or invalid.');
+  const ps=await getDoc(doc(db,'users',patientId));
+  if(!ps.exists()||ps.data().role!=='patient')throw new Error('Patient profile not found.');
+  patientName=ps.data().fullName||'Patient';
+  $('patientTitle').textContent='Recovery updates — '+patientName;
+  message('Access verified. Review entries and save clinician feedback.');
+  await loadEntries();
+ }catch(e){console.error(e);message(e.message||'Could not verify access.');$('recoveryEntries').innerHTML='<p class="muted">Access denied or data unavailable.</p>';}
+});
+async function loadEntries(){
+ const root=$('recoveryEntries');
+ try{
+  const snap=await getDocs(query(collection(db,'users',patientId,'recoveryUpdates'),orderBy('date','desc')));
+  if(snap.empty){root.innerHTML='<p class="muted">This patient has not submitted any recovery check-ins yet.</p>';return;}
+  root.innerHTML=snap.docs.map(d=>{
+   const x=d.data(),id=d.id;
+   return `<article class="recovery-row">
+    <div class="row-head"><strong>${esc(x.date||'Undated')} · ${esc(x.feeling||'No status')}</strong><strong>Severity: ${Number(x.severity)||0}/10</strong></div>
+    <p class="row-meta">Patient notes: ${esc(x.notes||'No notes provided')}</p>
+    <p class="small-muted">Patient-submitted information is read-only. Add or update your clinician review below.</p>
+    <form class="review-fields" data-id="${esc(id)}">
+     <label>Clinical review note<textarea name="doctorReviewNote" rows="3" maxlength="2000" placeholder="Add your review or observations…">${esc(x.doctorReviewNote||'')}</textarea></label>
+     <label>Follow-up status<select name="followUpStatus">
+      <option value="Not reviewed" ${(!x.followUpStatus||x.followUpStatus==='Not reviewed')?'selected':''}>Not reviewed</option>
+      <option value="Reviewed" ${x.followUpStatus==='Reviewed'?'selected':''}>Reviewed</option>
+      <option value="Follow-up required" ${x.followUpStatus==='Follow-up required'?'selected':''}>Follow-up required</option>
+      <option value="Follow-up scheduled" ${x.followUpStatus==='Follow-up scheduled'?'selected':''}>Follow-up scheduled</option>
+     </select></label>
+     <label>Follow-up plan<textarea name="followUpPlan" rows="2" maxlength="1500" placeholder="Next steps or follow-up instructions…">${esc(x.followUpPlan||'')}</textarea></label>
+     <button class="primary" type="submit">Save clinician review</button>
+     <span class="small-muted" aria-live="polite">${x.reviewedAt?'Last reviewed: '+esc(x.reviewedAt.toDate?.().toLocaleString()||'Previously'):'No clinician review saved yet'}</span>
+    </form>
+   </article>`;
+  }).join('');
+  root.querySelectorAll('form[data-id]').forEach(form=>form.addEventListener('submit',async e=>{
+   e.preventDefault();const btn=form.querySelector('button');btn.disabled=true;btn.textContent='Saving…';
+   const fd=new FormData(form);
+   try{
+    await updateDoc(doc(db,'users',patientId,'recoveryUpdates',form.dataset.id),{
+     doctorReviewNote:String(fd.get('doctorReviewNote')||'').trim(),
+     followUpStatus:String(fd.get('followUpStatus')||'Not reviewed'),
+     followUpPlan:String(fd.get('followUpPlan')||'').trim(),
+     reviewedByDoctorId:doctorId,reviewedAt:serverTimestamp()
+    });
+    const status=form.querySelector('[aria-live]');if(status)status.textContent='Saved just now.';
+    btn.textContent='Saved';
+   }catch(err){console.error(err);alert('Could not save review: '+(err.code==='permission-denied'?'Firestore rules do not allow this doctor to update this patient’s recovery review.':err.message));btn.disabled=false;btn.textContent='Save clinician review';}
+  }));
+ }catch(e){console.error(e);root.textContent='Could not load recovery updates: '+e.message;}
+}
+</script>
+</body></html>

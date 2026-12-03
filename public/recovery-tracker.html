@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recovery Tracker | MediVault</title><link rel="stylesheet" href="./css/medivault2.css">  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head><body><header class="top"><a class="brand" href="/">MediVault <small>2.0</small></a><nav id="roleNav"><a href="/login.html">Sign in</a></nav></header><main class="wrap"><p><a class="secondary" id="backDashboard" href="/login.html">← Back to dashboard</a></p><section class="hero"><div><p class="eyebrow">PATIENT-CENTRED FOLLOW-UP</p><h1>Recovery Tracker</h1><p>Record daily progress and share updates with your clinician during follow-up appointments.</p></div></section><section class="grid two"><article class="panel"><h2>Daily check-in</h2><form id="recoveryForm"><label>Date<input type="date" id="recoveryDate" required></label><label>How are you feeling?<select id="feeling"><option>Improving</option><option>About the same</option><option>Getting worse</option></select></label><label>Symptom severity (0–10)<input type="number" id="severity" min="0" max="10" value="0" required></label><label>Notes<textarea id="recoveryNotes" rows="4" maxlength="1500"></textarea></label><button class="primary">Save check-in</button></form><p id="recoveryStatus" class="status" role="status"></p></article><article class="panel"><h2>Recent check-ins</h2><div id="recoveryList" class="timeline">Sign in to view your updates.</div></article></section><section class="notice"><strong>Important:</strong> If symptoms are severe, rapidly worsening or feel life-threatening, contact local emergency services or seek urgent in-person care. This tracker is not monitored continuously.</section></main><script type="module" src="./js/recovery-tracker.js"></script>
+<script type="module">
+import {auth,db,onAuthStateChanged,doc,getDoc,signOut} from './js/firebase.js';
+const roleRequired='patient';
+onAuthStateChanged(auth,async user=>{
+ if(!user){location.replace('/login.html');return;}
+ try{
+  const snap=await getDoc(doc(db,'users',user.uid));
+  const profile=snap.exists()?snap.data():null;
+  const role=profile?.role;
+  if(role!==roleRequired || (role==='doctor' && profile?.verificationStatus!=='verified')){
+   await signOut(auth); alert('This page is restricted to patient accounts.');
+   location.replace('/login.html'); return;
+  }
+  const dashboard=role==='doctor'?'/doctor-dashboard.html':'/patient-dashboard.html';
+  const back=document.getElementById('backDashboard'); if(back) back.href=dashboard;
+  const nav=document.getElementById('roleNav');
+  if(nav) nav.innerHTML=`<a href="${dashboard}">← ${role==='doctor'?'Doctor':'Patient'} dashboard</a><a href="/gis.html">GeoHealth</a>`;
+ }catch(e){console.error('Role check failed',e);location.replace('/login.html');}
+});
+</script>
+</body></html>

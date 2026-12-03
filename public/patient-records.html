@@ -1,0 +1,891 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Medical Records | MediVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --primary: #2864e8;
+      --primary-light: #edf3ff;
+      --text: #192e50;
+      --muted: #788ba9;
+      --border: #dfe8f6;
+      --background: #f4f7fc;
+      --white: #fff;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    button, input, select { font: inherit; }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 15px;
+      background: var(--white);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    button.primary {
+      color: white;
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 235px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    aside {
+      background: white;
+      border-right: 1px solid var(--border);
+      padding: 26px 16px;
+    }
+
+    .brand {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin: 0 10px 32px;
+    }
+
+    .brand span { color: var(--primary); }
+
+    .nav-label {
+      margin: 22px 10px 10px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .nav-link {
+      display: block;
+      padding: 12px;
+      margin: 5px 0;
+      border-radius: 9px;
+      color: #536b8d;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--primary);
+      background: var(--primary-light);
+      font-weight: 700;
+    }
+
+    .main-area { min-width: 0; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: white;
+      padding: 17px 4%;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .profile-email {
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: auto;
+      padding: 30px 4%;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(25px, 4vw, 34px);
+      letter-spacing: -1px;
+      margin: 10px 0;
+    }
+
+    h2 { font-size: 18px; margin: 0; }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 21px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(30, 65, 120, .03);
+    }
+
+    .stat-number {
+      font-size: 29px;
+      font-weight: 800;
+      margin-top: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .toolbar input, .toolbar select {
+      flex: 1 1 190px;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: white;
+      color: var(--text);
+    }
+
+    .notice {
+      margin: 18px 0;
+      padding: 13px 15px;
+      background: #edf3ff;
+      color: #2853a1;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .message {
+      display: none;
+      padding: 13px 15px;
+      margin: 18px 0;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .message.error {
+      display: block;
+      color: #a52c2c;
+      background: #fff1f1;
+    }
+
+    .message.info {
+      display: block;
+      color: #2853a1;
+      background: #edf3ff;
+    }
+
+    .message.success {
+      display: block;
+      color: #176a42;
+      background: #effaf4;
+    }
+
+    #recordsList {
+      margin-top: 18px;
+    }
+
+    .record {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      padding: 19px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: white;
+    }
+
+    .record-icon {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 43px;
+      height: 43px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border-radius: 12px;
+      font-size: 19px;
+    }
+
+    .record-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .record-title {
+      font-size: 15px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      color: var(--primary);
+      background: var(--primary-light);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .record-details {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+      margin-top: 13px;
+    }
+
+    .detail-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .7px;
+    }
+
+    .detail-value {
+      margin-top: 5px;
+      font-size: 12px;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 35px 15px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    footer {
+      padding: 24px;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); padding: 14px; }
+      .brand { margin: 0 8px 14px; }
+      .nav-label { margin-top: 12px; }
+      .nav-link { display: inline-block; margin: 3px; }
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 24px 14px; }
+      header { padding: 14px; }
+      .stats { grid-template-columns: 1fr; }
+      .record { flex-direction: column; }
+      .record-actions { width: 100%; }
+      .record-details { grid-template-columns: 1fr; }
+    }
+  
+/* Shared MediVault patient sidebar theme */
+aside.sidebar{background:#fff!important;color:#192e50!important;border-right:1px solid #dfe8f6!important}
+aside.sidebar .brand,aside.sidebar .sidebar-brand{color:#2864e8!important;font-size:27px!important;font-weight:850!important;letter-spacing:-1px!important;text-decoration:none!important;margin-bottom:32px!important}
+aside.sidebar .brand span,aside.sidebar .sidebar-brand span{color:#111827!important}
+aside.sidebar .nav-label{color:#788ba9!important;font-size:11px!important;font-weight:800!important;letter-spacing:1.2px!important;margin:0 10px 12px!important}
+aside.sidebar nav a,aside.sidebar .nav-link,aside.sidebar .sidebar-nav a{display:block!important;width:100%;padding:12px 14px!important;margin:0 0 5px!important;border:0!important;border-radius:10px!important;background:transparent;color:#536b91!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;text-align:left;transition:background .18s ease,color .18s ease}
+aside.sidebar nav a:hover,aside.sidebar nav a.active,aside.sidebar .nav-link:hover,aside.sidebar .nav-link.active,aside.sidebar .sidebar-nav a:hover,aside.sidebar .sidebar-nav a.active{background:#edf3ff!important;color:#2864e8!important;font-weight:700!important}
+
+
+
+
+:root { --mv-sidebar-width: 250px; }
+html, body { min-height: 100%; }
+body { overflow-x: hidden; }
+aside.sidebar {
+  position: fixed !important; top: 0 !important; left: 0 !important; right: auto !important;
+  width: 250px !important; min-width: 250px !important; max-width: 250px !important;
+  height: 100vh !important; min-height: 100vh !important; box-sizing: border-box !important;
+  padding: 28px 18px !important; display: flex !important; flex-direction: column !important;
+  align-items: stretch !important; gap: 0 !important; overflow-y: auto !important; overflow-x: hidden !important;
+  z-index: 100 !important; background: #fff !important; color: #192e50 !important;
+  border-right: 1px solid #dfe8f6 !important;
+}
+aside.sidebar .brand, aside.sidebar .sidebar-brand {
+  display: block !important; flex: 0 0 auto !important; margin: 0 0 34px 8px !important;
+  padding: 0 !important; color: #2864e8 !important; font-family: inherit !important;
+  font-size: 27px !important; line-height: 1.2 !important; font-weight: 850 !important;
+  letter-spacing: -1px !important; text-decoration: none !important;
+}
+aside.sidebar .brand span, aside.sidebar .sidebar-brand span { color: #111827 !important; }
+aside.sidebar .nav-label, aside.sidebar .side-label {
+  display: block !important; flex: 0 0 auto !important; margin: 0 10px 12px !important;
+  padding: 0 !important; color: #788ba9 !important; font-size: 11px !important;
+  line-height: 1.4 !important; font-weight: 800 !important; letter-spacing: 1.2px !important;
+}
+aside.sidebar nav, aside.sidebar .nav, aside.sidebar .sidebar-nav {
+  display: flex !important; flex: 0 0 auto !important; flex-direction: column !important;
+  align-items: stretch !important; gap: 5px !important; width: 100% !important;
+  min-width: 0 !important; overflow: visible !important;
+}
+aside.sidebar nav a, aside.sidebar .nav a, aside.sidebar .nav-link, aside.sidebar .sidebar-nav a {
+  display: flex !important; align-items: center !important; flex: 0 0 auto !important;
+  width: 100% !important; min-height: 44px !important; box-sizing: border-box !important;
+  margin: 0 !important; padding: 12px 14px !important; border: 0 !important;
+  border-radius: 10px !important; background: transparent !important; color: #536b91 !important;
+  font-family: inherit !important; font-size: 14px !important; line-height: 20px !important;
+  font-weight: 600 !important; text-align: left !important; text-decoration: none !important;
+  white-space: nowrap !important; transition: background-color .15s ease, color .15s ease !important;
+}
+aside.sidebar nav a:hover, aside.sidebar nav a.active, aside.sidebar nav a[aria-current="page"],
+aside.sidebar .nav-link:hover, aside.sidebar .nav-link.active,
+aside.sidebar .sidebar-nav a:hover, aside.sidebar .sidebar-nav a.active {
+  background: #edf3ff !important; color: #2864e8 !important; font-weight: 600 !important;
+}
+aside.sidebar .side-note {
+  margin-top: auto !important; background: #f8faff !important;
+  border: 1px solid #dfe8f6 !important; border-radius: 12px !important; color: #788ba9 !important;
+}
+aside.sidebar .side-note strong { color: #192e50 !important; }
+body > .layout { display: block !important; min-height: 100vh !important; }
+body > .layout > main, body > main, main.main, main.page, .main, .main-area, .workspace {
+  margin-left: 250px !important; width: calc(100% - 250px) !important;
+  min-width: 0 !important; box-sizing: border-box !important;
+}
+@media (max-width: 760px) {
+  body > .layout { display: block !important; }
+  aside.sidebar {
+    position: relative !important; inset: auto !important; width: 100% !important;
+    min-width: 0 !important; max-width: none !important; height: auto !important;
+    min-height: 0 !important; padding: 18px 16px !important;
+  }
+  aside.sidebar .brand, aside.sidebar .sidebar-brand { margin: 0 0 16px 4px !important; }
+  aside.sidebar nav, aside.sidebar .nav, aside.sidebar .sidebar-nav {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  aside.sidebar .mv-sidebar-logout { margin: 12px 0 0 !important; }
+  aside.sidebar .side-note { display: none !important; }
+  body > .layout > main, body > main, main.main, main.page, .main, .main-area, .workspace {
+    margin-left: 0 !important; width: 100% !important;
+  }
+}
+
+/* Consistent sidebar logout placement */
+aside.sidebar .mv-sidebar-logout {
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  margin: auto 0 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid #dfe8f6 !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #536b91 !important;
+  font-family: inherit !important; font-size: 14px !important; line-height: 20px !important; font-weight: 600 !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+aside.sidebar .mv-sidebar-logout:hover {
+  background: #edf3ff !important;
+  color: #2864e8 !important;
+}
+aside.sidebar nav { margin-bottom: 16px !important; }
+
+
+/* Medical records page polish */
+body:has(.consent-panel),body:has(#recordForm){background:#f3f7f6;color:#18383b}
+body:has(.consent-panel) main,body:has(#recordForm) main.main{max-width:1600px;margin-left:auto;margin-right:auto;padding:34px clamp(22px,3vw,48px)}
+body:has(.consent-panel) h1,body:has(#recordForm) h1{font-size:clamp(30px,3vw,40px);letter-spacing:-1.2px;color:#15383b;margin:5px 0 12px}
+body:has(.consent-panel) .subtitle,body:has(#recordForm) .subtitle{font-size:15px;line-height:1.7;color:#6e8588;max-width:1000px}
+body:has(.consent-panel) .consent-panel,body:has(.consent-panel) .card,body:has(#recordForm) .panel{
+ background:#fff;border:1px solid #dce9e6;border-radius:20px;padding:24px;margin:22px 0;box-shadow:0 10px 30px rgba(17,55,54,.045)
+}
+body:has(.consent-panel) .consent-panel h2,body:has(.card) .card h2,body:has(#recordForm) .panel h2{color:#173c3d;font-size:19px;margin:0 0 10px}
+body:has(.consent-panel) .consent-panel p{color:#6d8588;line-height:1.65}
+body:has(.consent-panel) .notice,body:has(#recordForm) .notice{background:#eef5ff;border:1px solid #dbe8fb;color:#365b83;padding:15px 18px;border-radius:14px;line-height:1.6;margin:20px 0}
+body:has(.consent-panel) .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0}
+body:has(.consent-panel) .stats .card{margin:0;min-height:130px}
+body:has(.consent-panel) .stat-number{font-size:30px;font-weight:800;color:#087f75;margin:12px 0}
+body:has(.consent-panel) .toolbar{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;margin:18px 0}
+body:has(.consent-panel) input,body:has(.consent-panel) select,body:has(#recordForm) input,body:has(#recordForm) select,body:has(#recordForm) textarea{border:1px solid #d6e4e1;border-radius:11px;padding:12px 14px;background:#fcfefd;color:#193b3e;min-height:44px}
+body:has(.consent-panel) button,body:has(#recordForm) button{border-radius:11px;font-weight:700;padding:11px 16px}
+body:has(#recordForm) .record-layout{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(420px,1.1fr);gap:20px;align-items:start}
+body:has(#recordForm) .patient-banner{display:flex;justify-content:space-between;align-items:center;background:#eaf5f2;border:1px solid #d6e8e2;border-radius:16px;padding:16px 20px;margin:20px 0}
+body:has(#recordForm) .patient-banner strong{display:block;color:#183d3e;font-size:17px}
+body:has(#recordForm) .patient-banner small{color:#71878a}
+body:has(#recordForm) .form-grid{display:grid;gap:15px}
+body:has(#recordForm) .form-grid .field{display:grid;gap:7px}
+body:has(#recordForm) .form-grid label{font-weight:700;color:#38575a;font-size:13px}
+body:has(#recordForm) textarea{min-height:120px;resize:vertical}
+body:has(#recordForm) .form-actions{display:flex;gap:10px;flex-wrap:wrap}
+body:has(.consent-panel) .consent-empty,body:has(#recordForm) .empty{padding:24px;color:#829598;text-align:center;background:#f8fbfa;border-radius:12px}
+@media(max-width:900px){body:has(.consent-panel) .stats{grid-template-columns:1fr}body:has(.consent-panel) .toolbar,body:has(#recordForm) .record-layout{grid-template-columns:1fr}body:has(.consent-panel) main,body:has(#recordForm) main.main{padding:22px 16px}}
+
+</style>
+  <link rel="stylesheet" href="/css/medivault-ui-refresh.css">
+    <link rel="stylesheet" href="/css/medivault-command-theme.css">
+  <link rel="stylesheet" href="/css/medivault-layout-stability.css">
+<link rel="stylesheet" href="/css/medivault-professional-redesign.css">
+  <link rel="stylesheet" href="/css/medivault-premium-system.css">
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar"><a class="brand" href="./patient-dashboard.html">Medi<span>Vault</span></a><div class="nav-label">PATIENT MENU</div><nav aria-label="Patient navigation"><a class="nav-link" href="./patient-dashboard.html">Dashboard</a><a class="nav-link active" href="./patient-records.html" aria-current="page">Medical Records</a><a class="nav-link" href="./patient-appointments.html">Appointments</a><a class="nav-link" href="./gis.html">Nearby Healthcare (GIS)</a><a class="nav-link" href="./patient-prescriptions.html">Prescriptions</a><a class="nav-link" href="./patient-messages.html">Messages</a><a class="nav-link" href="./patient-assistant.html">AI Assistant</a><a class="nav-link" href="./patient-profile.html">My Profile</a></nav><button class="mv-sidebar-logout" id="logoutLink" type="button">Log out</button></aside>
+
+    <div class="main-area">
+      <header>
+        <div>
+          <strong>My Medical Records</strong>
+          <div class="profile-email" id="userEmail">Checking account...</div>
+        </div>
+        <button id="refreshButton" type="button">Refresh</button>
+      </header>
+
+      <main>
+        <div class="eyebrow">Your health information</div>
+        <h1>Medical Records</h1>
+      <p class="subtitle">Your medical records are read-only here. Only your doctor can create or update official clinical records. You can still add your own symptom and recovery updates in the Health Timeline and Recovery Tracker.</p>
+        <section class="consent-panel" aria-labelledby="consentHeading">
+          <h2 id="consentHeading">Doctor medical-record access</h2>
+          <p>Doctors with accepted appointments appear here. Grant access only when you want that doctor to view and manage your medical records. You can revoke access at any time.</p>
+          <div id="doctorConsentList"><div class="consent-empty">Loading your doctors…</div></div>
+          <div id="consentStatus" role="status" aria-live="polite"></div>
+        </section>
+
+        <p class="muted">
+          View your medical history and the records shared with your account.
+          Only authorised doctors can manage your medical records.
+        </p>
+
+        <div class="notice">
+          <strong>Read-only access:</strong> You can view and search your records.
+          You cannot add, edit, or delete medical records from the patient dashboard.
+          Contact your authorised healthcare provider if a record needs correction.
+        </div>
+
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+
+        <section class="stats">
+          <div class="card">
+            <div class="muted">Total records</div>
+            <div class="stat-number" id="totalCount">—</div>
+            <div class="muted">Records in your account</div>
+          </div>
+
+          <div class="card">
+            <div class="muted">Record categories</div>
+            <div class="stat-number" id="categoryCount">—</div>
+            <div class="muted">Different types of records</div>
+          </div>
+
+          <div class="card">
+            <div class="muted">Latest record</div>
+            <div class="stat-number" id="latestDate" style="font-size:19px">—</div>
+            <div class="muted">Most recent record date</div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Find a record</h2>
+          <p class="muted">Search by title, provider, notes, or filter by category.</p>
+
+          <div class="toolbar">
+            <input id="searchInput" type="search"
+              placeholder="Search medical records..." aria-label="Search records">
+
+            <select id="typeFilter" aria-label="Filter by record type">
+              <option value="all">All categories</option>
+              <option value="Consultation">Consultation</option>
+              <option value="Diagnosis">Diagnosis</option>
+              <option value="Lab Report">Lab Report</option>
+              <option value="Prescription">Prescription</option>
+              <option value="Vaccination">Vaccination</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div id="recordsList" aria-live="polite">
+            <div class="empty">Checking your account...</div>
+          </div>
+        </section>
+
+        <footer>
+          MediVault · Your health information, organised securely.
+          Always consult a qualified healthcare professional about medical decisions.
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      auth,
+      db,
+      doc,
+      getDoc,
+      collection,
+      getDocs,
+      query,
+      where,
+      signOut
+    } from "./js/firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js";
+
+    const $ = id => document.getElementById(id);
+
+    let currentUser = null;
+    let allRecords = [];
+    let loading = false;
+
+    function showMessage(text, type = "info") {
+      $("message").textContent = text;
+      $("message").className = "message " + type;
+    }
+
+    function clearMessage() {
+      $("message").textContent = "";
+      $("message").className = "message";
+    }
+
+    async function consentApi(path, options = {}) {
+      const token = await currentUser.getIdToken();
+      const response = await fetch(path, {
+        ...options,
+        headers: { ...(options.headers || {}), Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Consent request failed.");
+      return data;
+    }
+
+    async function loadDoctorConsent() {
+      const container = $("doctorConsentList");
+      container.replaceChildren(makeElement("div", "consent-empty", "Loading your doctors…"));
+      try {
+        const data = await consentApi("/api/patient/record-access");
+        container.replaceChildren();
+        if (!data.doctors?.length) {
+          container.append(makeElement("div", "consent-empty", "No doctors with accepted appointments yet. Once a doctor accepts your appointment, they will appear here."));
+          return;
+        }
+        for (const doctor of data.doctors) {
+          const row = makeElement("div", "consent-doctor");
+          const details = makeElement("div", "");
+          details.append(
+            makeElement("strong", "", doctor.fullName || "Doctor"),
+            makeElement("small", "", [doctor.username ? "@" + doctor.username : "", doctor.email].filter(Boolean).join(" · "))
+          );
+          const actions = makeElement("div", "consent-actions");
+          const button = makeElement("button", doctor.accessActive ? "revoke" : "grant", doctor.accessActive ? "Revoke access" : "Grant record access");
+          button.type = "button";
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            $("consentStatus").textContent = doctor.accessActive ? "Revoking access…" : "Saving your consent…";
+            try {
+              await consentApi(`/api/patient/record-access/${encodeURIComponent(doctor.doctorId)}`, doctor.accessActive ? { method: "DELETE" } : { method: "POST", body: "{}" });
+              $("consentStatus").textContent = doctor.accessActive ? "Medical-record access revoked." : "Medical-record access granted to " + doctor.fullName + ".";
+              await loadDoctorConsent();
+            } catch (error) {
+              $("consentStatus").textContent = error.message;
+              button.disabled = false;
+            }
+          });
+          actions.append(button);
+          row.append(details, actions);
+          container.append(row);
+        }
+      } catch (error) {
+        container.replaceChildren(makeElement("div", "consent-empty", error.message));
+      }
+    }
+
+    function formatDate(value) {
+      if (!value) return "Not provided";
+
+      const date = new Date(value + "T12:00:00");
+
+      if (Number.isNaN(date.getTime())) return value;
+
+      return new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function makeElement(tag, className, text) {
+      const element = document.createElement(tag);
+
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+
+      return element;
+    }
+
+    function recordIcon(type) {
+      const icons = {
+        "Consultation": "🩺",
+        "Diagnosis": "📋",
+        "Lab Report": "🧪",
+        "Prescription": "💊",
+        "Vaccination": "💉",
+        "Other": "📁"
+      };
+
+      return icons[type] || "📄";
+    }
+
+    function updateStats(records) {
+      $("totalCount").textContent = String(records.length);
+
+      const categories = new Set(
+        records.map(record => record.type || "Other")
+      );
+
+      $("categoryCount").textContent = String(categories.size);
+
+      const sorted = [...records].sort((a, b) =>
+        (b.recordDate || "").localeCompare(a.recordDate || "")
+      );
+
+      $("latestDate").textContent = sorted.length
+        ? formatDate(sorted[0].recordDate)
+        : "None";
+    }
+
+    function renderRecords() {
+      const container = $("recordsList");
+      container.replaceChildren();
+
+      const search = $("searchInput").value.trim().toLowerCase();
+      const selectedType = $("typeFilter").value;
+
+      const filtered = allRecords.filter(record => {
+        const searchableText = [
+          record.title,
+          record.type,
+          record.provider,
+          record.notes,
+          record.recordDate
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchableText.includes(search);
+        const matchesType =
+          selectedType === "all" || record.type === selectedType;
+
+        return matchesSearch && matchesType;
+      });
+
+      filtered.sort((a, b) =>
+        (b.recordDate || "").localeCompare(a.recordDate || "")
+      );
+
+      if (!filtered.length) {
+        const text = allRecords.length
+          ? "No records match your search or category filter."
+          : "No medical records have been added to your account yet.";
+
+        container.append(makeElement("div", "empty", text));
+        return;
+      }
+
+      for (const record of filtered) {
+        const card = makeElement("article", "record");
+        const icon = makeElement(
+          "div",
+          "record-icon",
+          recordIcon(record.type)
+        );
+
+        const content = makeElement("div", "record-content");
+
+        content.append(
+          makeElement("div", "record-title", record.title || "Medical record"),
+          makeElement("span", "tag", record.type || "Other")
+        );
+
+        const details = makeElement("div", "record-details");
+
+        const fields = [
+          ["Record date", formatDate(record.recordDate)],
+          ["Doctor / provider", record.provider || "Not provided"],
+          ["Notes", record.notes || "No additional notes"]
+        ];
+
+        for (const [label, value] of fields) {
+          const field = makeElement("div", "");
+          field.append(
+            makeElement("div", "detail-label", label),
+            makeElement("div", "detail-value", value)
+          );
+          details.append(field);
+        }
+
+        content.append(details);
+        card.append(icon, content);
+        container.append(card);
+      }
+    }
+
+    async function loadRecords() {
+      if (!currentUser || loading) return;
+
+      loading = true;
+      $("refreshButton").disabled = true;
+      $("recordsList").replaceChildren(
+        makeElement("div", "empty", "Loading your medical records...")
+      );
+
+      try {
+        const recordsQuery = query(
+          collection(db, "medicalRecords"),
+          where("patientId", "==", currentUser.uid)
+        );
+
+        const snapshot = await getDocs(recordsQuery);
+
+        allRecords = snapshot.docs.map(item => ({
+          id: item.id,
+          ...item.data()
+        }));
+
+        updateStats(allRecords);
+        renderRecords();
+        clearMessage();
+      } catch (error) {
+        console.error("Medical records loading error:", error);
+
+        allRecords = [];
+        updateStats([]);
+
+        $("recordsList").replaceChildren(
+          makeElement(
+            "div",
+            "empty",
+            "Your records could not be loaded. Please refresh or contact support if the problem continues."
+          )
+        );
+
+        showMessage(
+          error.code === "permission-denied"
+            ? "Access was denied by Firestore security rules. Confirm the patient read-only rules are published."
+            : "Could not load your records. Check your connection and try again.",
+          "error"
+        );
+      } finally {
+        loading = false;
+        $("refreshButton").disabled = false;
+      }
+    }
+
+    $("searchInput").addEventListener("input", renderRecords);
+    $("typeFilter").addEventListener("change", renderRecords);
+    $("refreshButton").addEventListener("click", loadRecords);
+
+    $("logoutLink").addEventListener("click", async event => {
+      event.preventDefault();
+
+      try {
+        await signOut(auth);
+        window.location.replace("/login.html");
+      } catch (error) {
+        console.error("Logout error:", error);
+        showMessage("Could not log out. Please try again.", "error");
+      }
+    });
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        window.location.replace("/login.html");
+        return;
+      }
+
+      try {
+        const profileSnapshot = await getDoc(doc(db, "users", user.uid));
+
+        if (!profileSnapshot.exists()) {
+          await signOut(auth);
+          window.location.replace("/login.html");
+          return;
+        }
+
+        const profile = profileSnapshot.data();
+
+        if (profile.role !== "patient") {
+          window.location.replace(
+            profile.role === "doctor" && profile.verificationStatus === "verified"
+              ? "/doctor-dashboard.html"
+              : "/login.html"
+          );
+          return;
+        }
+
+        currentUser = user;
+        $("userEmail").textContent = profile.email || user.email || "";
+        await Promise.all([loadRecords(), loadDoctorConsent()]);
+      } catch (error) {
+        console.error("Account verification error:", error);
+
+        $("recordsList").replaceChildren(
+          makeElement("div", "empty", "Could not verify your account.")
+        );
+
+        showMessage(
+          "Could not load your patient profile. Check your Firestore rules and Firebase connection.",
+          "error"
+        );
+      }
+    });
+  </script>
+
+  <script src="/js/medivault-unified-navigation.js" defer></script>
+</body>
+</html>
+

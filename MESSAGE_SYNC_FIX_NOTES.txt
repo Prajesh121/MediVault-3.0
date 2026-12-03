@@ -1,0 +1,27 @@
+MediVault 3.0 — Message synchronization fix
+
+Changes:
+- Message sending now targets the recipient by Firebase UID, not a second username/email lookup.
+- Doctor and patient use the canonical conversation ID: DOCTOR_UID_PATIENT_UID.
+- Conversation loading supports current conversationId records and legacy participant-field records.
+- Conversation list loading can recover legacy messages that have senderId/receiverId fields.
+- Messaging API requests have a 20-second timeout and show a useful error instead of leaving the chat on Loading messages forever.
+- Send button state follows the selected conversation and typed message.
+
+Installation:
+1. Stop MediVault and keep a backup of the current project.
+2. Extract this complete project.
+3. Restore credentials/medivault-service-account.json from your existing project.
+4. Start using .\Start-MediVault.ps1.
+5. Hard refresh the browser with Ctrl+Shift+R.
+
+No Firestore rules change is required by this patch.
+Important: the doctor-patient relationship still must be active (accepted appointment). This patch does not bypass authorization or grant medical-record access.
+
+Validation performed:
+- Node server syntax check passed.
+- Doctor messages module syntax check passed.
+- Patient messages module syntax check passed.
+- ZIP integrity check performed after packaging.
+
+Live Firebase/browser integration has not been run in this environment.
